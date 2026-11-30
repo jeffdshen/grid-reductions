@@ -136,14 +136,14 @@ function applyChanges(
 
 /**
  * Constraint-solving Minesweeper engine for Minesweeper Consistency reductions:
- * - '.' cells can be marked safe (left-click) or mine (right-click)
+ * - '.' cells cycle Empty -> Mine -> Safe -> Empty on left-click/tap (reverse on right-click)
  * - Pre-placed 'F' mines and clue numbers ('x', '1'..'8') are locked
- * - Left-clicking a clue chords any logically forced unmarked neighbors
+ * - Left-clicking/tapping a clue chords any logically forced unmarked neighbors
  * - Solved when every clue on the board has its exact adjacent mine count with zero violations
  */
 export const minesweeperEngine: PuzzleEngine<MinesweeperState> = {
   id: 'minesweeper',
-  helpText: 'Left-click: safe or chord clue · Right-click / Shift+click: mine',
+  helpText: 'Click/tap: cycle Mine → Safe → Empty (or chord clue) · Right-click: reverse',
 
   init(grid: Grid<string>): MinesweeperState {
     const { sizeX, sizeY } = grid;
@@ -217,15 +217,24 @@ export const minesweeperEngine: PuzzleEngine<MinesweeperState> = {
     }
     const idx = y * state.sizeX + x;
 
-    // Interactive unknown cell: primary toggles Safe (protecting placed mines), secondary toggles Mine.
+    // Interactive unknown cell: primary cycles Unmarked -> Mine -> Safe -> Unmarked; secondary cycles in reverse.
     if (state.interactive[idx] === 1) {
       const prev = state.marks[idx] as MinesweeperMark;
       let next: MinesweeperMark;
       if (action === 'primary') {
-        if (prev === MinesweeperMark.Mine) return { state, changed: false, dirty: [] };
-        next = prev === MinesweeperMark.Safe ? MinesweeperMark.Unmarked : MinesweeperMark.Safe;
+        next =
+          prev === MinesweeperMark.Unmarked
+            ? MinesweeperMark.Mine
+            : prev === MinesweeperMark.Mine
+              ? MinesweeperMark.Safe
+              : MinesweeperMark.Unmarked;
       } else {
-        next = prev === MinesweeperMark.Mine ? MinesweeperMark.Unmarked : MinesweeperMark.Mine;
+        next =
+          prev === MinesweeperMark.Unmarked
+            ? MinesweeperMark.Safe
+            : prev === MinesweeperMark.Safe
+              ? MinesweeperMark.Mine
+              : MinesweeperMark.Unmarked;
       }
       return applyChanges(state, [{ idx, prev, next }], true);
     }

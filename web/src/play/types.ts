@@ -14,7 +14,9 @@ export interface CellCoord {
 export interface CellView {
   readonly tileKey?: string;
   readonly interactive: boolean;
-  readonly mark?: 'mine' | 'safe';
+  readonly mark?: 'mine' | 'safe' | 'bulb' | 'blocked';
+  readonly lit?: boolean;
+  readonly conflict?: boolean;
   readonly clue?: 'ok' | 'unsatisfied' | 'violated';
 }
 

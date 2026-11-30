@@ -252,10 +252,43 @@ export class PuzzlePlayer {
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
         ctx.stroke();
+      } else if (view.mark === 'bulb') {
+        ctx.fillStyle = view.conflict ? '#fecaca' : '#fde68a';
+        ctx.fillRect(dx, dy, tileSizeX, tileSizeY);
+        ctx.strokeStyle = view.conflict ? '#dc2626' : '#d6b45a';
+        ctx.lineWidth = view.conflict ? 1.5 : 1;
+        ctx.strokeRect(
+          dx + (view.conflict ? 0.75 : 0.5),
+          dy + (view.conflict ? 0.75 : 0.5),
+          tileSizeX - (view.conflict ? 1.5 : 1),
+          tileSizeY - (view.conflict ? 1.5 : 1),
+        );
+        const cx = dx + tileSizeX / 2;
+        const cy = dy + tileSizeY / 2;
+        const r = Math.min(tileSizeX, tileSizeY) * 0.3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = view.conflict ? '#ef4444' : '#f59e0b';
+        ctx.fill();
+        ctx.strokeStyle = view.conflict ? '#991b1b' : '#b45309';
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.arc(cx - r * 0.32, cy - r * 0.32, r * 0.25, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+        ctx.fill();
       } else {
-        const key = view.tileKey ?? grid.getCellXY(x, y);
-        const img = tileImages.get(key);
-        if (img) ctx.drawImage(img, dx, dy, tileSizeX, tileSizeY);
+        if (view.lit) {
+          ctx.fillStyle = '#fef3c7';
+          ctx.fillRect(dx, dy, tileSizeX, tileSizeY);
+          ctx.strokeStyle = '#d8cb9a';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(dx + 0.5, dy + 0.5, tileSizeX - 1, tileSizeY - 1);
+        } else {
+          const key = view.tileKey ?? grid.getCellXY(x, y);
+          const img = tileImages.get(key);
+          if (img) ctx.drawImage(img, dx, dy, tileSizeX, tileSizeY);
+        }
         if (view.mark === 'mine') {
           // Blue accent frame distinguishes player-placed flags from locked gadget 'F' cells.
           ctx.fillStyle = 'rgba(37, 99, 235, 0.14)';
@@ -263,6 +296,19 @@ export class PuzzlePlayer {
           ctx.strokeStyle = '#2563eb';
           ctx.lineWidth = 1.5;
           ctx.strokeRect(dx + 0.75, dy + 0.75, tileSizeX - 1.5, tileSizeY - 1.5);
+        } else if (view.mark === 'blocked') {
+          const cx = dx + tileSizeX / 2;
+          const cy = dy + tileSizeY / 2;
+          const arm = Math.min(tileSizeX, tileSizeY) * 0.18;
+          ctx.beginPath();
+          ctx.moveTo(cx - arm, cy - arm);
+          ctx.lineTo(cx + arm, cy + arm);
+          ctx.moveTo(cx + arm, cy - arm);
+          ctx.lineTo(cx - arm, cy + arm);
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.stroke();
         }
       }
 
@@ -273,8 +319,11 @@ export class PuzzlePlayer {
         ctx.lineWidth = 1.5;
         ctx.strokeRect(dx + 0.75, dy + 0.75, tileSizeX - 1.5, tileSizeY - 1.5);
       } else if (view.clue === 'ok' && showSatisfied) {
-        ctx.fillStyle = 'rgba(22, 163, 74, 0.22)';
+        ctx.fillStyle = 'rgba(22, 163, 74, 0.28)';
         ctx.fillRect(dx, dy, tileSizeX, tileSizeY);
+        ctx.strokeStyle = 'rgba(34, 197, 94, 0.65)';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(dx + 0.5, dy + 0.5, tileSizeX - 1, tileSizeY - 1);
       }
 
       if (this.focusCell && this.focusCell.x === x && this.focusCell.y === y) {
