@@ -37,8 +37,10 @@ jobs:
         with:
           path: web/dist
 
+  # Manual only: the repository's Pages source is currently the gh-pages branch. To deploy, switch
+  # Settings > Pages > Source to "GitHub Actions" (this replaces the gh-pages site) and run this workflow.
   deploy:
-    if: github.event_name != 'pull_request'
+    if: github.event_name == 'workflow_dispatch'
     needs: build
     runs-on: ubuntu-latest
     environment:

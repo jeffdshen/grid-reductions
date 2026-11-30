@@ -20,5 +20,8 @@ npm install
 npm run dev        # local dev server
 npm test           # unit, golden, and end-to-end tests
 npm run typecheck
-npm run build      # static site in dist/ (deployed to GitHub Pages by .github/workflows/web.yml)
+npm run build      # static site in dist/
 ```
+
+CI (`.github/workflows/web.yml`) runs the tests and the build on every push. Deployment to GitHub Pages
+only runs when the workflow is triggered manually, and it requires the Pages source to be set to "GitHub Actions".
