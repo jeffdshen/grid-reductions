@@ -34,8 +34,8 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     expect(minesweeperEngine.act(s, 0, 0, 'secondary').changed).toBe(false);
     expect(minesweeperEngine.act(s, 0, 0, 'primary').changed).toBe(false);
 
-    // Mark (1,1) as mine -> satisfies 2 at (1,0) (F + (1,1)) and all 1s, and leaves (0,1) unmarked (valid solution!).
-    let res = minesweeperEngine.act(s, 1, 1, 'secondary');
+    // Mark (1,1) as mine via primary -> satisfies 2 at (1,0) (F + (1,1)) and all 1s, while violating 'x' at (2,0).
+    let res = minesweeperEngine.act(s, 1, 1, 'primary');
     expect(res.changed).toBe(true);
     s = res.state;
     expect(minesweeperEngine.getCellView(s, 1, 1)).toEqual({ tileKey: 'F', interactive: true, mark: 'mine' });
@@ -44,10 +44,10 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     expect(minesweeperEngine.getStatus(s).violations).toBe(1);
     expect(minesweeperEngine.getViolations(s)).toEqual([{ x: 2, y: 0 }]);
 
-    // Left-clicking a mine cycles forward back to unmarked; right-clicking from unmarked marks mine.
-    s = minesweeperEngine.act(s, 1, 1, 'primary').state;
+    // Right-clicking a mine cycles backward to unmarked; left-clicking (0,1) marks mine.
+    s = minesweeperEngine.act(s, 1, 1, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 1, 1).mark).toBeUndefined();
-    s = minesweeperEngine.act(s, 0, 1, 'secondary').state;
+    s = minesweeperEngine.act(s, 0, 1, 'primary').state;
     expect(minesweeperEngine.getCellView(s, 2, 0).clue).toBe('ok');
     expect(minesweeperEngine.getCellView(s, 1, 0).clue).toBe('ok');
     expect(minesweeperEngine.getCellView(s, 2, 1).clue).toBe('unsatisfied');
@@ -58,19 +58,19 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     const grid = gridFromLines(['1 .']);
     let s = minesweeperEngine.init(grid);
 
-    // Primary cycle: Unmarked -> Safe -> Mine -> Unmarked
-    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
-    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('safe');
+    // Primary cycle: Unmarked -> Mine -> Safe -> Unmarked
     s = minesweeperEngine.act(s, 1, 0, 'primary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('safe');
     s = minesweeperEngine.act(s, 1, 0, 'primary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBeUndefined();
 
-    // Secondary cycle: Unmarked -> Mine -> Safe -> Unmarked
-    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
-    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
+    // Secondary cycle: Unmarked -> Safe -> Mine -> Unmarked
     s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('safe');
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
     s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBeUndefined();
   });
@@ -82,13 +82,13 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     ]);
     let s = minesweeperEngine.init(grid);
     // Marking (1,0) safe leaves only 1 unmarked neighbor for both '2' clues -> immediate conflict!
-    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0)).toEqual({ tileKey: '.', interactive: true, mark: 'safe' });
     expect(minesweeperEngine.getCellView(s, 0, 0).clue).toBe('violated');
     expect(minesweeperEngine.getStatus(s).violations).toBe(2);
 
-    // Advancing (1,0) forward from safe to mine resolves the conflicts.
-    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    // Cycling (1,0) backward from safe to mine resolves the conflicts.
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
     expect(minesweeperEngine.getCellView(s, 0, 0).clue).toBe('unsatisfied');
     expect(minesweeperEngine.getStatus(s).violations).toBe(0);
@@ -134,13 +134,13 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     expect(minesweeperEngine.canUndo(resetRes.state)).toBe(false);
   });
 
-  it('recognizes a valid Minesweeper Consistency solution even when safe cells remain unmarked or marked', () => {
+  it('recognizes a valid Minesweeper Consistency solution when mines are placed even if safe cells are unmarked', () => {
     // Classic 1x3 snippet: [1, ., 1] has unique solution with a mine at (1,0).
     const grid = gridFromLines(['1 . 1']);
     let s = minesweeperEngine.init(grid);
     expect(minesweeperEngine.getStatus(s).solved).toBe(false);
 
-    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
     expect(minesweeperEngine.getStatus(s)).toMatchObject({
       solved: true,
       violations: 0,
