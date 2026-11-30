@@ -1,8 +1,12 @@
 import { writeCellConfiguration, parseCellConfiguration } from '../src/parser/cellConfigurationParser';
 import { ReductionPipeline } from '../src/reduction/pipeline';
+import { loadReductionData } from '../src/reduction/reductionData';
+import { withNodeSymmetries } from '../src/reduction/spec';
+import { CellType } from '../src/types/configuration/cells';
+import type { CellConfiguration } from '../src/types/configuration/cellConfiguration';
 import { seededRandom } from '../src/utils/random';
 import { cellNetlist, validatePlacement } from '../src/verify/placementValidator';
-import { getSpec, loadExample } from './helpers/examples';
+import { getSpec, loadExample, readExample } from './helpers/examples';
 
 describe('full pipeline', () => {
   it.each(['Akari', 'Minesweeper'])('%s formula reduces to a valid placement', async (name) => {
@@ -27,5 +31,47 @@ describe('full pipeline', () => {
     // the layout survives a write/parse round trip
     const reparsed = parseCellConfiguration(writeCellConfiguration(layout));
     expect([...cellNetlist(reparsed)].sort()).toEqual([...cellNetlist(layout)].sort());
+  });
+
+  it('chooses among rotated and reflected node gadget variants', async () => {
+    const spec = withNodeSymmetries(getSpec('Akari'), 'all');
+    const pipeline = new ReductionPipeline(await loadReductionData(spec, (p) => readExample(spec.base, p)));
+    const gadgets = pipeline.gadgetSet;
+    expect(gadgets.getVariants('AND').map((v) => v.key)).toEqual(['r0', 'r90', 'r180', 'r270', 't0', 't90', 't180', 't270']);
+    // NOT is mirror symmetric, so its reflections are aliases of its rotations
+    expect(gadgets.getVariants('NOT').map((v) => [v.key, v.aliases])).toEqual([
+      ['r0', ['t270']],
+      ['r90', ['t0']],
+      ['r180', ['t90']],
+      ['r270', ['t180']],
+    ]);
+    expect(gadgets.getGadget('NOT', 't270')).toBe(gadgets.getGadget('NOT'));
+    expect(() => gadgets.getGadget('NOT', 'r45')).toThrow(/No variant r45 of gadget NOT/);
+
+    const atomic = pipeline.substitute(pipeline.parseFormula(spec.formula));
+    const layout = pipeline.planarize(atomic, { random: seededRandom(2) });
+    const variants = (l: CellConfiguration) => {
+      const set = new Set<string>();
+      for (let i = 0; i < l.sizeX; i++) {
+        for (let j = 0; j < l.sizeY; j++) {
+          const c = l.getCellXY(i, j);
+          if (c.cellType === CellType.NODE || c.cellType === CellType.PORT) set.add(`${c.getId()}:${c.getVariant()}`);
+        }
+      }
+      return [...set].sort();
+    };
+    expect(variants(layout).some((v) => !v.endsWith(':r0'))).toBe(true);
+
+    const placement = pipeline.align(layout);
+    const grid = pipeline.toGrid(placement);
+    expect(validatePlacement(layout, placement.config, placement.nodeGadgets, atomic).errors).toEqual([]);
+
+    // the chosen variants survive a write/parse round trip and align to the same grid
+    const reparsed = parseCellConfiguration(writeCellConfiguration(layout));
+    expect(variants(reparsed)).toEqual(variants(layout));
+    const placement2 = pipeline.align(reparsed);
+    expect(validatePlacement(reparsed, placement2.config, placement2.nodeGadgets, atomic).errors).toEqual([]);
+    const grid2 = pipeline.toGrid(placement2);
+    expect([grid2.sizeX, grid2.sizeY]).toEqual([grid.sizeX, grid.sizeY]);
   });
 });

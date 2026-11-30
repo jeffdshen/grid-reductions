@@ -197,7 +197,7 @@ export class LPGadgetPlacer {
         break;
       case CellType.NODE:
       case CellType.PORT:
-        this.addNodeConstraints(config, lp, start, end, this.gadgets.getGadget(cell.getName()));
+        this.addNodeConstraints(config, lp, start, end, this.gadgets.getGadget(cell.getName(), cell.getVariant()));
         break;
     }
   }
@@ -289,7 +289,7 @@ export class LPGadgetPlacer {
       case CellType.PORT:
         nodeGadgets.set(
           idKey(cell.getId()),
-          this.placeNode(cellConfig, gadgetConfig, sol, start, end, this.gadgets.getGadget(cell.getName())),
+          this.placeNode(cellConfig, gadgetConfig, sol, start, end, this.gadgets.getGadget(cell.getName(), cell.getVariant())),
         );
         break;
     }

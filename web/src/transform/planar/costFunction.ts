@@ -68,7 +68,7 @@ export class AbstractCostFunction {
         return this.gadgetSize(this.gadgets.crossovers, directionSetKey(c.getInputDirections()), dir);
       case CellType.PORT:
         if (this.largeNodes.has(idKey(c.getId()))) return LARGE_NODE_PORT_COST;
-        return getSize(this.gadgets.getGadget(c.getName()), dir);
+        return getSize(this.gadgets.getGadget(c.getName(), c.getVariant()), dir);
     }
   }
 

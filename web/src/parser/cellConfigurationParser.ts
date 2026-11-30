@@ -15,10 +15,11 @@ import { CellConfiguration } from '../types/configuration/cellConfiguration';
 import { ParseError, parseIntStrict, splitLines, splitWhitespace } from './text';
 
 /*
- * Layout format: a count of macros, then "NODE <macro> <name> <id...>" lines, then "sizeX sizeY",
+ * Layout format: a count of macros, then "NODE <macro> <name> <id...> [variant]" lines, then "sizeX sizeY",
  * then 3*sizeY rows of 3*sizeX tokens. Each cell is a 3x3 block: the center is E/W/T/C or N<macro>/P<macro>,
  * and the four edge-adjacent tokens give flow arrows (^ > V <), repeated (index + 1) times, with a port
- * number suffix for port cells.
+ * number suffix for port cells. The optional variant (e.g. r90, t0, compact/r180) names the gadget variant
+ * implementing the node; layouts without it (e.g. from the Java version) use each gadget's default variant.
  */
 
 const ENCODING: [CellType, string][] = [
@@ -47,7 +48,8 @@ function requiresMacro(type: CellType): boolean {
 }
 
 function encodeNode(cell: Cell): string {
-  return `${cell.getName()} ${cell.getId().join(' ')}`;
+  const variant = cell.getVariant();
+  return [cell.getName(), ...cell.getId(), ...(variant === undefined ? [] : [variant])].join(' ');
 }
 
 function encodeCell(macro: string | null, cell: Cell): MutableGrid<string> {
@@ -113,6 +115,12 @@ export function writeCellConfiguration(config: CellConfiguration): string {
   return lines.join('\n') + '\n';
 }
 
+interface Macro {
+  name: string;
+  id: number[];
+  variant?: string;
+}
+
 interface DecodedPort {
   input: boolean;
   index: number;
@@ -139,7 +147,7 @@ function decodePort(s: string, d: Direction): DecodedPort | null {
   return { input, index: count - 1, portNumber: s.length === 0 ? 0 : parseIntStrict(s, 'port number') };
 }
 
-function decodeCell(grid: Grid<string>, macros: Map<string, { name: string; id: number[] }>): Cell {
+function decodeCell(grid: Grid<string>, macros: Map<string, Macro>): Cell {
   const center = new Location(1, 1);
   const str = grid.getCell(center);
   const type = CODE_TO_TYPE.get(str.substring(0, 1));
@@ -189,7 +197,7 @@ function decodeCell(grid: Grid<string>, macros: Map<string, { name: string; id: 
     }
     case CellType.NODE: {
       const m = macro();
-      return new NodeCell(m.name, m.id);
+      return new NodeCell(m.name, m.id, m.variant);
     }
     case CellType.PORT: {
       const m = macro();
@@ -207,7 +215,7 @@ function decodeCell(grid: Grid<string>, macros: Map<string, { name: string; id: 
         for (let i = 0; i < 4 && map.has(i); i++) list.push(map.get(i) as Direction);
         return list;
       };
-      return new PortCell(m.name, m.id, toList(inputs), toList(outputs), portNumber);
+      return new PortCell(m.name, m.id, toList(inputs), toList(outputs), portNumber, m.variant);
     }
   }
 }
@@ -220,11 +228,17 @@ export function parseCellConfiguration(text: string, id = 'layout'): CellConfigu
     return lines[pos++];
   };
   const numMacros = parseIntStrict(nextLine().trim(), 'macro count');
-  const macros = new Map<string, { name: string; id: number[] }>();
+  const macros = new Map<string, Macro>();
   for (let i = 0; i < numMacros; i++) {
     const list = splitWhitespace(nextLine());
     if (list[0] !== 'NODE') throw new ParseError(id, `No macro of type ${list[0]}`);
-    macros.set(list[1], { name: list[2], id: list.slice(3).map((s) => parseIntStrict(s)) });
+    let rest = list.slice(3);
+    let variant: string | undefined;
+    if (rest.length > 0 && !/^-?\d+$/.test(rest[rest.length - 1])) {
+      variant = rest[rest.length - 1];
+      rest = rest.slice(0, -1);
+    }
+    macros.set(list[1], { name: list[2], id: rest.map((s) => parseIntStrict(s)), variant });
   }
   const dims = splitWhitespace(nextLine());
   const x = parseIntStrict(dims[0]);

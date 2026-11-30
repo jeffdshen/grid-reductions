@@ -20,6 +20,8 @@ export interface Cell {
   getOutputDirection(i: number): Direction;
   getName(): string;
   getId(): readonly number[];
+  /** Key of the gadget variant implementing a node/port cell; undefined means the default variant. */
+  getVariant(): string | undefined;
   isOutput(d: Direction): boolean;
   isInput(d: Direction): boolean;
   getPortNumber(d: Direction): number;
@@ -90,6 +92,10 @@ abstract class AbstractCell implements Cell {
     return unsupported();
   }
 
+  getVariant(): string | undefined {
+    return unsupported();
+  }
+
   isOutput(d: Direction): boolean {
     return this.outputs.includes(d);
   }
@@ -142,6 +148,10 @@ export class EmptyCell implements Cell {
   }
 
   getId(): readonly number[] {
+    return unsupported();
+  }
+
+  getVariant(): string | undefined {
     return unsupported();
   }
 
@@ -199,6 +209,7 @@ export class NodeCell implements Cell {
   constructor(
     private readonly name: string,
     id: readonly number[],
+    private readonly variant?: string,
   ) {
     this.id = [...id];
   }
@@ -235,6 +246,10 @@ export class NodeCell implements Cell {
     return this.id;
   }
 
+  getVariant(): string | undefined {
+    return this.variant;
+  }
+
   isOutput(): boolean {
     return false;
   }
@@ -259,6 +274,7 @@ export class PortCell extends AbstractCell {
     inputs: readonly Direction[],
     outputs: readonly Direction[],
     ports: Map<Direction, number>,
+    private readonly variant?: string,
   ) {
     super(inputs, outputs);
     this.id = [...id];
@@ -271,6 +287,10 @@ export class PortCell extends AbstractCell {
 
   getId(): readonly number[] {
     return this.id;
+  }
+
+  getVariant(): string | undefined {
+    return this.variant;
   }
 
   getPortNumber(d: Direction): number {

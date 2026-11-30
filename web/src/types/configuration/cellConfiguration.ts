@@ -35,7 +35,7 @@ export class CellConfiguration extends MutableGrid<Cell> {
     if (isInput) inputs = [...inputs, s.direction];
     else outputs = [...outputs, s.direction];
     ports.set(s.direction, port);
-    this.put(new PortCell(c.getName(), c.getId(), inputs, outputs, ports), s.location);
+    this.put(new PortCell(c.getName(), c.getId(), inputs, outputs, ports, c.getVariant()), s.location);
   }
 
   copy(): CellConfiguration {

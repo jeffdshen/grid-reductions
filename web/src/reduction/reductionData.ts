@@ -1,18 +1,20 @@
 import { parseConfiguration } from '../parser/configurationParser';
 import { parseGadget } from '../parser/gadgetParser';
 import { DEFAULT_RESOURCES } from '../resources/defaultConfigs';
-import { getNames, getRotations, getSymmetries } from '../transform/gadgetUtils';
+import { getNamedSymmetries } from '../transform/gadgetUtils';
+import { expandGadget, type GadgetVariant, VariantCollector } from '../transform/gadgetVariants';
 import { GadgetSet } from '../transform/planar/gadgetSet';
 import type { Configuration } from '../types/configuration/configuration';
 import type { Gadget } from '../types/gadget';
+import { KeySet } from '../utils/keyed';
 import type { GadgetType, InputSpec, ReductionSpec } from './spec';
 
 /** Reads a text file given a path relative to the reduction's base directory. */
 export type TextReader = (path: string) => Promise<string> | string;
 
 export interface ReductionData {
-  /** Untyped gadgets, i.e. the gadgets that atomic configuration nodes are made of. */
-  gadgets: Gadget[];
+  /** Variants of the untyped gadgets, i.e. the gadgets that atomic configuration nodes are made of. */
+  gadgets: GadgetVariant[];
   typedGadgets: Map<GadgetType, Gadget[]>;
   configs: Configuration[];
 }
@@ -26,18 +28,20 @@ export async function readInput(input: InputSpec, read: TextReader): Promise<{ t
 }
 
 export async function loadReductionData(spec: ReductionSpec, read: TextReader): Promise<ReductionData> {
-  const gadgets: Gadget[] = [];
+  const gadgets = new VariantCollector();
   const typedGadgets = new Map<GadgetType, Gadget[]>();
+  const transforms = spec.cellTransforms;
   for (const g of spec.gadgets) {
     const { text, id } = await readInput(g.input, read);
     const gadget = parseGadget(text, id);
-    const all =
-      g.symmetries === 'all' ? getSymmetries(gadget) : g.symmetries === 'rotation' ? getRotations(gadget) : [gadget];
+    const symmetries = g.symmetries ?? 'none';
     if (g.type !== undefined) {
+      // typed gadgets are looked up by their port directions, so their variants need no names
+      const seen = new KeySet<Gadget>(getNamedSymmetries(gadget, symmetries, transforms).map(([, r]) => r));
       if (!typedGadgets.has(g.type)) typedGadgets.set(g.type, []);
-      (typedGadgets.get(g.type) as Gadget[]).push(...all);
+      (typedGadgets.get(g.type) as Gadget[]).push(...seen);
     } else {
-      gadgets.push(...all);
+      gadgets.addAll(expandGadget(gadget, { variant: g.variant, symmetries, cellTransforms: transforms }));
     }
   }
   const configs: Configuration[] = [];
@@ -45,11 +49,11 @@ export async function loadReductionData(spec: ReductionSpec, read: TextReader): 
     const { text, id } = await readInput(c, read);
     configs.push(parseConfiguration(text, id));
   }
-  return { gadgets, typedGadgets, configs };
+  return { gadgets: gadgets.variants(), typedGadgets, configs };
 }
 
 export function getAtomNames(data: ReductionData): Set<string> {
-  return getNames(data.gadgets);
+  return new Set(data.gadgets.map((v) => v.gadget.name));
 }
 
 export function createGadgetSet(data: ReductionData): GadgetSet {

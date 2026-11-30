@@ -13,6 +13,18 @@ The layout lives in `src/`, which mirrors the Java packages:
 - `reduction/`: JSON reduction specs (the Java XML equivalent), data loading, and the pipeline.
 - `ui/`: the page and the Web Worker that runs the pipeline.
 
+## Gadget variants
+
+A node gadget name (e.g. `AND`) can have several **variants**, and the planarizer picks one for each node. All variants are created when the spec is loaded; later stages only see "name → named variants".
+
+- `"symmetries": "rotation"` or `"all"` on a node gadget creates the variants `r0`, `r90`, `r180` and `r270` (rotated clockwise). With `"all"` it also creates `t0` … `t270` (transposed, then rotated).
+- `"variant": "compact"` names a hand-drawn alternative with the same gadget name. Its variants are `compact/r0`, `compact/r90`, … A name may appear in several entries only if their variant names differ.
+- `"cellTransforms": {"rotate": {...}, "transpose": {...}}` in the spec maps cell strings under a clockwise quarter turn or a transpose. By default cells are unchanged, which is right for Akari and Minesweeper.
+- The planarizer first places each node with its default (first) variant. While re-placing nodes, it picks the cheapest variant and location.
+- Layout files record the variant on the node line: `NODE <macro> <name> <id...> [variant]`. Layouts without one, such as the Java ones, use the default variant.
+
+The "Node gadgets" selector in the page overrides `symmetries` for all node gadgets.
+
 Example specs are in `src/examples/*.json`. They load assets from the repository's `examples/` directory, which serves as Vite's public directory.
 
 ```sh

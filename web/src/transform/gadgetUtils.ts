@@ -27,34 +27,69 @@ export function wireDirection(g: Gadget): Direction {
   return g.getOutput(0).direction;
 }
 
-export function transpose(g: Gadget): Gadget {
+/** Maps cell strings when a gadget is transformed; cells without an entry are unchanged. */
+export type CellMap = Readonly<Record<string, string>>;
+
+function mapCell(map: CellMap | undefined, cell: string): string {
+  return map !== undefined && Object.hasOwn(map, cell) ? map[cell] : cell;
+}
+
+/** Reflects g across its main diagonal, mapping each cell through cellMap. */
+export function transpose(g: Gadget, cellMap?: CellMap): Gadget {
   const cells: string[][] = Array.from({ length: g.sizeY }, (_, x) =>
-    Array.from({ length: g.sizeX }, (_, y) => g.getCellXY(y, x)),
+    Array.from({ length: g.sizeX }, (_, y) => mapCell(cellMap, g.getCellXY(y, x))),
   );
   const t = (s: Side) => new Side(s.y, s.x, s.direction.transpose());
   return new Gadget(g.name, cells, g.getInputs().map(t), g.getOutputs().map(t));
 }
 
-export function clockwise(g: Gadget): Gadget {
+/** Rotates g a quarter turn clockwise, mapping each cell through cellMap. */
+export function clockwise(g: Gadget, cellMap?: CellMap): Gadget {
   const sizeY = g.sizeY;
   const cells: string[][] = Array.from({ length: g.sizeY }, (_, x) =>
-    Array.from({ length: g.sizeX }, (_, y) => g.getCellXY(y, sizeY - x - 1)),
+    Array.from({ length: g.sizeX }, (_, y) => mapCell(cellMap, g.getCellXY(y, sizeY - x - 1))),
   );
   const r = (s: Side) => new Side(sizeY - s.y - 1, s.x, s.direction.clockwise());
   return new Gadget(g.name, cells, g.getInputs().map(r), g.getOutputs().map(r));
 }
 
+/** How cell strings change under a quarter turn clockwise (rotate) or a transpose. Defaults to unchanged. */
+export interface CellTransforms {
+  rotate?: CellMap;
+  transpose?: CellMap;
+}
+
+/** Which symmetries of a gadget to generate: none, the 4 rotations, or all 8 rotations and reflections. */
+export type SymmetryMode = 'none' | 'rotation' | 'all';
+
+/**
+ * The symmetries of g, named rN (N degrees clockwise) or tN (transposed, then rotated N degrees
+ * clockwise), in the order r0, r90, r180, r270[, t0, t90, t180, t270]. Not deduplicated.
+ */
+export function getNamedSymmetries(
+  g: Gadget,
+  mode: SymmetryMode = 'all',
+  transforms: CellTransforms = {},
+): [string, Gadget][] {
+  const rotations = (prefix: string, start: Gadget): [string, Gadget][] => {
+    const result: [string, Gadget][] = [[`${prefix}0`, start]];
+    for (let k = 1; k < 4; k++) result.push([`${prefix}${90 * k}`, clockwise(result[k - 1][1], transforms.rotate)]);
+    return result;
+  };
+  if (mode === 'none') return [['r0', g]];
+  const result = rotations('r', g);
+  if (mode === 'all') result.push(...rotations('t', transpose(g, transforms.transpose)));
+  return result;
+}
+
 /** The 4 rotations of g, deduplicated by value, in order g, cw(g), cw^2(g), cw^3(g). */
 export function getRotations(g: Gadget): Gadget[] {
-  const g2 = clockwise(g);
-  const g3 = clockwise(g2);
-  const g4 = clockwise(g3);
-  return [...new KeySet([g, g2, g3, g4])];
+  return [...new KeySet(getNamedSymmetries(g, 'rotation').map(([, r]) => r))];
 }
 
 /** Rotations of g followed by rotations of its transpose, deduplicated. */
 export function getSymmetries(g: Gadget): Gadget[] {
-  return [...new KeySet([...getRotations(g), ...getRotations(transpose(g))])];
+  return [...new KeySet(getNamedSymmetries(g, 'all').map(([, r]) => r))];
 }
 
 export function getAllRotations(gadgets: Iterable<Gadget>): Gadget[] {

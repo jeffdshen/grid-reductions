@@ -42,7 +42,7 @@ export function expandCell(d: Direction, c1: Cell, c2: Cell): Cell {
     case CellType.PORT:
       if (c2.cellType !== CellType.PORT) return expandCell(d.opposite(), c2, c1);
       checkArgument(c1.getName() === c2.getName(), 'Adjacent ports belong to different gadgets');
-      return new NodeCell(c1.getName(), c1.getId());
+      return new NodeCell(c1.getName(), c1.getId(), c1.getVariant());
   }
 }
 

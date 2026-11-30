@@ -1,7 +1,7 @@
 import { EXAMPLES } from '../examples';
 import { ImagePostProcessor } from '../postprocessor/imagePostProcessor';
 import { parseStringGrid } from '../parser/stringGridParser';
-import type { ReductionSpec } from '../reduction/spec';
+import { type GadgetSpec, type ReductionSpec, withNodeSymmetries } from '../reduction/spec';
 import type { Grid } from '../types/grid';
 import type { RunRequest, WorkerMessage } from './protocol';
 
@@ -11,6 +11,7 @@ const exampleSelect = $<HTMLSelectElement>('example');
 const formulaInput = $<HTMLInputElement>('formula');
 const seedInput = $<HTMLInputElement>('seed');
 const iterationsInput = $<HTMLInputElement>('iterations');
+const symmetriesSelect = $<HTMLSelectElement>('symmetries');
 const layoutSelect = $<HTMLSelectElement>('layout');
 const layoutFile = $<HTMLInputElement>('layoutFile');
 const runButton = $<HTMLButtonElement>('run');
@@ -101,8 +102,12 @@ async function run(): Promise<void> {
     if (!res.ok) throw new Error(`Failed to fetch ${layoutSelect.value}`);
     layout = await res.text();
   }
+  const symmetries = symmetriesSelect.value;
   const req: RunRequest = {
-    spec,
+    spec:
+      symmetries === 'spec'
+        ? spec
+        : withNodeSymmetries(spec, symmetries === 'none' ? undefined : (symmetries as GadgetSpec['symmetries'])),
     baseUrl: specBaseUrl(spec),
     formula: formulaInput.value,
     seed: Number(seedInput.value),

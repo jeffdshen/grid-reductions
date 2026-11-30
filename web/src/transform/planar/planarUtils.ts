@@ -74,9 +74,10 @@ export function findPorts(grid: CellConfiguration, node: AtomicNode): [AtomicPor
 }
 
 /**
- * Finds the cheapest location for re-placing a (deleted) node, summing shortest path costs to all
- * connected ports plus the cost of the node's own cells. Each port is ignored with probability
- * probIgnore (unless all would be). Returns null if there is no location.
+ * Finds the cheapest variant and location for re-placing a (deleted) node, summing shortest path costs
+ * to all connected ports plus the cost of the node's own cells. nodeGrids holds one grid per variant of
+ * the node; ties go to the earlier variant. Each port is ignored with probability probIgnore (unless all
+ * would be); the same ports are ignored for every variant. Returns null if there is no location.
  *
  * Unlike the Java version (which would throw), locations with an unreachable port are skipped.
  */
@@ -84,43 +85,53 @@ export function findReplacement(
   grid: CellConfiguration,
   config: AtomicConfiguration,
   node: AtomicNode,
-  nodeGrid: CellConfiguration,
+  nodeGrids: readonly CellConfiguration[],
   cost: CostFunction,
   probIgnore: number,
   random: Random,
-): Location | null {
-  const ports = findPorts(nodeGrid, node);
-  const pathers = ports.map(([port]) => {
+): { location: Location; variant: number } | null {
+  const portKey = (p: AtomicPort) => `${p.port.isInput() ? 'I' : 'O'}${p.port.portNumber}`;
+  const ports0 = findPorts(nodeGrids[0], node);
+  const pathers = new Map<string, DijkstrasPather>();
+  for (const [port] of ports0) {
     const conn = findPort(grid, config.getConnectingPort(port));
-    return new DijkstrasPather(grid, conn, cost, port.port.isInput());
-  });
-  let ignore = ports.map(() => random() < probIgnore);
-  if (ignore.every((b) => b)) ignore = ports.map(() => false); // jailbreak :)
+    pathers.set(portKey(port), new DijkstrasPather(grid, conn, cost, port.port.isInput()));
+  }
+  let ignore = ports0.map(() => random() < probIgnore);
+  if (ignore.every((b) => b)) ignore = ports0.map(() => false); // jailbreak :)
+  const ignored = new Set(ports0.filter((_, k) => ignore[k]).map(([port]) => portKey(port)));
 
   let min = -1;
-  let best: Location | null = null;
-  for (const loc of getPlacements(grid, nodeGrid)) {
-    let sum = 0;
-    let reachable = true;
-    for (let k = 0; k < ports.length; k++) {
-      const end = ports[k][1].add(loc);
-      if (!pathers[k].canReach(end)) {
-        reachable = false;
-        break;
+  let best: { location: Location; variant: number } | null = null;
+  nodeGrids.forEach((nodeGrid, variant) => {
+    const ports = findPorts(nodeGrid, node).map(([port, side]) => {
+      const pather = pathers.get(portKey(port));
+      if (pather === undefined) throw new IllegalArgumentError(`Variant ${variant} of ${node} has unexpected port ${port}`);
+      return { side, pather, ignored: ignored.has(portKey(port)) };
+    });
+    for (const loc of getPlacements(grid, nodeGrid)) {
+      let sum = 0;
+      let reachable = true;
+      for (const { side, pather, ignored } of ports) {
+        const end = side.add(loc);
+        if (!pather.canReach(end)) {
+          reachable = false;
+          break;
+        }
+        if (!ignored) sum += pather.distanceTo(end);
       }
-      if (!ignore[k]) sum += pathers[k].distanceTo(end);
-    }
-    if (!reachable) continue;
-    for (let i = 0; i < nodeGrid.sizeX; i++) {
-      for (let j = 0; j < nodeGrid.sizeY; j++) {
-        sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.add(i, j));
+      if (!reachable) continue;
+      for (let i = 0; i < nodeGrid.sizeX; i++) {
+        for (let j = 0; j < nodeGrid.sizeY; j++) {
+          sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.add(i, j));
+        }
+      }
+      if (min === -1 || sum < min) {
+        min = sum;
+        best = { location: loc, variant };
       }
     }
-    if (min === -1 || sum < min) {
-      min = sum;
-      best = loc;
-    }
-  }
+  });
   return best;
 }
 

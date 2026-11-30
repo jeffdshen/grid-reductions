@@ -20,6 +20,15 @@
         <label class="wide">Formula <input id="formula" type="text" spellcheck="false" /></label>
         <label>Seed <input id="seed" type="number" value="1" min="0" /></label>
         <label>Iterations <input id="iterations" type="number" value="16" min="0" max="64" /></label>
+        <label>
+          Node gadgets
+          <select id="symmetries" title="Which orientations of the node gadgets the planarizer may use">
+            <option value="spec">As in spec</option>
+            <option value="none">Fixed orientation</option>
+            <option value="rotation">Rotations</option>
+            <option value="all">Rotations + reflections</option>
+          </select>
+        </label>
         <label class="wide">
           Layout
           <select id="layout">

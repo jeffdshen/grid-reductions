@@ -58,15 +58,17 @@ export class GadgetPlanarizerInstance {
     return this.grid;
   }
 
-  private nodeGrid(node: AtomicNode): CellConfiguration {
-    return gadgetToCellConfiguration(this.gadgets.getGadget(node.getName()), node.id);
+  /** One cell grid per variant of the node's gadget, the default variant first. */
+  private nodeGrids(node: AtomicNode): CellConfiguration[] {
+    return this.gadgets.getVariants(node.getName()).map((v) => gadgetToCellConfiguration(v.gadget, node.id, v.key));
   }
 
   place(): void {
     const grid = this.grid;
     // assume nodes are in topological order
     for (const node of this.config.getNodes()) {
-      const nodeGrid = this.nodeGrid(node);
+      // initially the default variant; re-placement then chooses among all variants
+      const nodeGrid = this.nodeGrids(node)[0];
       let locs = getPlacements(grid, nodeGrid);
       if (locs.length === 0) {
         grid.resize(grid.sizeX + nodeGrid.sizeX + 2, grid.sizeY + nodeGrid.sizeY + 2);
@@ -96,9 +98,11 @@ export class GadgetPlanarizerInstance {
       this.options.onProgress?.({ step: i, cost: this.getNewCostFunction().getTotalCost(), sizeX: grid.sizeX, sizeY: grid.sizeY });
       for (const node of nodes) {
         deleteNode(grid, node);
-        const nodeGrid = this.nodeGrid(node);
-        const best = findReplacement(grid, this.config, node, nodeGrid, this.getNewCostFunction(), i * ignoreStep, this.random);
-        if (best === null) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
+        const nodeGrids = this.nodeGrids(node);
+        const found = findReplacement(grid, this.config, node, nodeGrids, this.getNewCostFunction(), i * ignoreStep, this.random);
+        if (found === null) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
+        const nodeGrid = nodeGrids[found.variant];
+        const best = found.location;
         if (!grid.isEmpty(nodeGrid.sizeX + 2, nodeGrid.sizeY + 2, best.subtract(1, 1))) {
           throw new IllegalStateError(`CellConfiguration put at node ${best} would overwrite cells`);
         }

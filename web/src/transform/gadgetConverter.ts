@@ -9,7 +9,7 @@ import { getCorner } from './gridUtils';
  * Converts a gadget into a minimal cell configuration: a block of node cells, just large enough to hold
  * the gadget's ports on each side in clockwise order, with the ports placed on its boundary.
  */
-export function gadgetToCellConfiguration(g: Gadget, id: readonly number[]): CellConfiguration {
+export function gadgetToCellConfiguration(g: Gadget, id: readonly number[], variant?: string): CellConfiguration {
   let sizeX = 1;
   let sizeY = 1;
   for (const d of Direction.values()) {
@@ -22,7 +22,7 @@ export function gadgetToCellConfiguration(g: Gadget, id: readonly number[]): Cel
     sizeX = Math.max(sizeX, count * Math.abs(step.x));
     sizeY = Math.max(sizeY, count * Math.abs(step.y));
   }
-  const grid = new CellConfiguration(new NodeCell(g.name, id), sizeX, sizeY);
+  const grid = new CellConfiguration(new NodeCell(g.name, id, variant), sizeX, sizeY);
   for (const d of Direction.values()) {
     const step = d.clockwise();
     let side = new Side(getCorner(grid, d, step.opposite()), d);
