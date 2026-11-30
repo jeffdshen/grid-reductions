@@ -9,7 +9,7 @@ The layout lives in `src/`, which mirrors the Java packages:
 - `parser/`: text formats for gadgets, configurations, layouts, grids, and SAT formulas.
 - `transform/`: substitution, planarization (`planar/`), alignment (`lpGadgetPlacer.ts`, `placer/`), and wiring (`wiring/`).
 - `transform/lp/`: an exact difference-constraint solver. It replaces JOptimizer, because every alignment constraint has the form `x - y <= c`, so the least solution is optimal and integral.
-- `verify/`: a placement validator. It checks for overlaps, dangling ports and gadgets that no connection passes through. It also checks that the circuit traced through the gadgets, including each node's gadget name, matches the formula's circuit and/or the layout.
+- `verify/`: a placement validator. It checks for overlaps, dangling ports and gadgets that no connection passes through. It also checks that the circuit traced through the gadgets, including each node's gadget name, matches the formula's circuit and/or the layout. It also computes placement statistics (size, gadget counts, fill) for the benchmark.
 - `reduction/`: JSON reduction specs (the Java XML equivalent), data loading, and the pipeline.
 - `play/`: pure, game-agnostic interactive puzzle engines (constraint-solving Minesweeper and Akari).
 - `ui/`: the page, interactive canvas player, and the Web Worker that runs the pipeline.
@@ -46,9 +46,10 @@ Example specs are in `src/examples/*.json`. They load assets from the repository
 ```sh
 npm install
 npm run dev        # local dev server
-npm test           # unit, golden, and end-to-end tests
+npm test           # unit, property, golden, and end-to-end tests
 npm run typecheck
 npm run build      # static site in dist/
+npm run bench      # layout benchmark; see bench/README.md
 ```
 
 CI (`.github/workflows/web.yml`) runs the tests and the build on every push and deploys pushes to `web-port`
