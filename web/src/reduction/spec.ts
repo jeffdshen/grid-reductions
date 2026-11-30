@@ -39,7 +39,7 @@ export interface ImagesSpec {
   images: Record<string, InputSpec>;
 }
 
-export type PlayableGame = 'minesweeper';
+export type PlayableGame = 'minesweeper' | 'akari';
 
 export interface ReductionSpec {
   name: string;

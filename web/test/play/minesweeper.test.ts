@@ -11,9 +11,8 @@ function gridFromLines(lines: string[]) {
 describe('minesweeperEngine (constraint-solving mode)', () => {
   it('registers on the Minesweeper spec and not on specs without playable configured', () => {
     const ms = EXAMPLES.find((e) => e.name === 'Minesweeper')!;
-    const akari = EXAMPLES.find((e) => e.name === 'Akari')!;
     expect(getPuzzleEngine(ms)).toBe(minesweeperEngine);
-    expect(getPuzzleEngine(akari)).toBeUndefined();
+    expect(getPuzzleEngine({ ...ms, playable: undefined })).toBeUndefined();
   });
 
   it('tracks fixed F mines, locks non-unknown cells, and validates clues on mark/unmark', () => {
@@ -45,16 +44,35 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     expect(minesweeperEngine.getStatus(s).violations).toBe(1);
     expect(minesweeperEngine.getViolations(s)).toEqual([{ x: 2, y: 0 }]);
 
-    // Left-clicking a flagged cell leaves the flag protected.
-    expect(minesweeperEngine.act(s, 1, 1, 'primary').changed).toBe(false);
-
-    // Unflag (1,1) and flag (0,1) instead -> all clues satisfied (x at (2,0) sees 0 mines, 2 sees F+(0,1), 1s see (0,1)? (2,1)='1' doesn't see (0,1)).
-    s = minesweeperEngine.act(s, 1, 1, 'secondary').state;
+    // Left-clicking a mine cycles forward back to unmarked; right-clicking from unmarked marks mine.
+    s = minesweeperEngine.act(s, 1, 1, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 1).mark).toBeUndefined();
     s = minesweeperEngine.act(s, 0, 1, 'secondary').state;
     expect(minesweeperEngine.getCellView(s, 2, 0).clue).toBe('ok');
     expect(minesweeperEngine.getCellView(s, 1, 0).clue).toBe('ok');
     expect(minesweeperEngine.getCellView(s, 2, 1).clue).toBe('unsatisfied');
     expect(minesweeperEngine.getStatus(s).solved).toBe(false);
+  });
+
+  it('cycles forward on primary and backward on secondary so all states are reachable via tap', () => {
+    const grid = gridFromLines(['1 .']);
+    let s = minesweeperEngine.init(grid);
+
+    // Primary cycle: Unmarked -> Safe -> Mine -> Unmarked
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('safe');
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBeUndefined();
+
+    // Secondary cycle: Unmarked -> Mine -> Safe -> Unmarked
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('safe');
+    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBeUndefined();
   });
 
   it('detects over-cleared clues when too few unmarked neighbors remain', () => {
@@ -69,8 +87,9 @@ describe('minesweeperEngine (constraint-solving mode)', () => {
     expect(minesweeperEngine.getCellView(s, 0, 0).clue).toBe('violated');
     expect(minesweeperEngine.getStatus(s).violations).toBe(2);
 
-    // Switching (1,0) directly to mine via right-click resolves the conflicts.
-    s = minesweeperEngine.act(s, 1, 0, 'secondary').state;
+    // Advancing (1,0) forward from safe to mine resolves the conflicts.
+    s = minesweeperEngine.act(s, 1, 0, 'primary').state;
+    expect(minesweeperEngine.getCellView(s, 1, 0).mark).toBe('mine');
     expect(minesweeperEngine.getCellView(s, 0, 0).clue).toBe('unsatisfied');
     expect(minesweeperEngine.getStatus(s).violations).toBe(0);
   });

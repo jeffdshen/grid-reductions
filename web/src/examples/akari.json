@@ -1,6 +1,7 @@
 {
   "name": "Akari",
   "base": "Akari",
+  "playable": "akari",
   "formula": "!x || ((x && y) || z)",
   "gadgets": [
     {
