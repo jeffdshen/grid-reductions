@@ -33,6 +33,19 @@ describe('full pipeline', () => {
     expect([...cellNetlist(reparsed)].sort()).toEqual([...cellNetlist(layout)].sort());
   });
 
+  it.each(['Akari', 'Minesweeper'])('%s resolves xor, xnor, nand, nor and constants to its gadgets', async (name) => {
+    const pipeline = new ReductionPipeline(await loadExample(name));
+    expect(() => pipeline.substitute(pipeline.parseFormula('(a != b) && (b !| true) == false'))).not.toThrow();
+  });
+
+  it('reduces a formula with constants and nand to a valid Akari placement', async () => {
+    const pipeline = new ReductionPipeline(await loadExample('Akari'));
+    const atomic = pipeline.substitute(pipeline.parseFormula('a !& true'));
+    const layout = pipeline.planarize(atomic, { random: seededRandom(1) });
+    const placement = pipeline.align(layout);
+    expect(validatePlacement(layout, placement.config, placement.nodeGadgets, atomic).errors).toEqual([]);
+  });
+
   it('chooses among rotated and reflected node gadget variants', async () => {
     const spec = withNodeSymmetries(getSpec('Akari'), 'all');
     const pipeline = new ReductionPipeline(await loadReductionData(spec, (p) => readExample(spec.base, p)));

@@ -13,6 +13,21 @@ The layout lives in `src/`, which mirrors the Java packages:
 - `reduction/`: JSON reduction specs (the Java XML equivalent), data loading, and the pipeline.
 - `ui/`: the page and the Web Worker that runs the pipeline.
 
+## Formulas
+
+Operators, from tightest to loosest binding:
+
+| Operator | Keyword | Gate label |
+| --- | --- | --- |
+| `!a` | `not a` | `NOT` |
+| `a == b`, `a != b` | `xnor`, `xor` | `XNOR`, `XOR` |
+| `a && b`, `a !& b` | `and`, `nand` | `AND`, `NAND` |
+| <code>a &#124;&#124; b</code>, <code>a !&#124; b</code> | `or`, `nor` | `OR`, `NOR` |
+
+`true` and `false` are constants (`TRUE`/`FALSE` nodes with no inputs). Keywords and constants are case-insensitive and cannot be used as variable names. Variable names are case-sensitive. Operators on the same level are left-associative. Chains that contain `!&` or `!|` must be parenthesized: `(a !& b) !& c` is accepted, `a !& b !& c` is an error.
+
+Each operator becomes a node labelled with its gate. The spec's substitution configs (`configs`) build gates the game has no gadget for. The defaults in `src/resources/default/configs/` cover NAND, NOR, XOR, XNOR, TRUE and FALSE. TRUE is built as `x || !x` with a fresh variable `x`, and FALSE as `x && !x`.
+
 ## Gadget variants
 
 A node gadget name (e.g. `AND`) can have several **variants**, and the planarizer picks one for each node. All variants are created when the spec is loaded; later stages only see "name → named variants".

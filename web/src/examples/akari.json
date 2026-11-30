@@ -117,6 +117,18 @@
     },
     {
       "default": "configs/or-from-not-nand.txt"
+    },
+    {
+      "default": "configs/xor-from-and-or-nand.txt"
+    },
+    {
+      "default": "configs/xnor-from-and-or-nor.txt"
+    },
+    {
+      "default": "configs/true-from-variable.txt"
+    },
+    {
+      "default": "configs/false-from-variable.txt"
     }
   ],
   "images": {

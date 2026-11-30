@@ -1,67 +1,104 @@
 import { Configuration } from '../../types/configuration/configuration';
 import { type ConnectedNode, Node, NodeType, Port } from '../../types/configuration/nodes';
 import { javaHashMapOrder } from '../../utils/javaHash';
-import { SATNode, SATNodeType } from './satNode';
+import { arity, SATNode, SATNodeType } from './satNode';
 import { SATParseError, tokenizeSAT } from './satTokenizer';
 
+const T = SATNodeType;
+
+/** Binary operators by token (keywords are matched case-insensitively). */
+const BINARY = new Map<string, SATNodeType>([
+  ['||', T.OR],
+  ['or', T.OR],
+  ['!|', T.NOR],
+  ['nor', T.NOR],
+  ['&&', T.AND],
+  ['and', T.AND],
+  ['!&', T.NAND],
+  ['nand', T.NAND],
+  ['!=', T.XOR],
+  ['xor', T.XOR],
+  ['==', T.XNOR],
+  ['xnor', T.XNOR],
+]);
+
+/** Binary precedence levels, loosest first; ! / not binds tightest. */
+const LEVELS: readonly (readonly SATNodeType[])[] = [
+  [T.OR, T.NOR],
+  [T.AND, T.NAND],
+  [T.XOR, T.XNOR],
+];
+
+/** Operators that may not be chained without parentheses, since grouping changes their meaning. */
+const NON_ASSOCIATIVE: ReadonlySet<SATNodeType> = new Set([T.NAND, T.NOR]);
+
+const KEYWORDS = new Set([...[...BINARY.keys()].filter((k) => /^[a-z]+$/.test(k)), 'not', 'true', 'false']);
+
+const keyword = (token: string) => token.toLowerCase();
+const binaryType = (token: string) => BINARY.get(keyword(token));
+
 /**
- * Parses a boolean formula into an expression tree. Binary operators are left-associative with
- * no precedence, so "a || b && c" is "(a || b) && c".
+ * Parses a boolean formula into an expression tree.
+ *
+ * Operators, tightest first: ! (not); == (xnor) and != (xor); && (and) and !& (nand); || (or) and
+ * !| (nor). Keywords and the constants true/false are case-insensitive and cannot be variable names.
+ * Operators of the same level are left-associative, except that chains containing !& or !| must be
+ * parenthesized, e.g. "(a !& b) !& c".
  */
 export function parseSATExpression(expr: string): SATNode {
   const tokens = tokenizeSAT(expr);
   let pos = 0;
   const hasMore = () => pos < tokens.length;
-  const next = () => tokens[pos++];
+  const peek = () => tokens[pos];
+  const next = () => {
+    if (!hasMore()) throw new SATParseError('Unexpected end of formula');
+    return tokens[pos++];
+  };
 
-  const parseExpression = (): SATNode => {
-    if (!hasMore()) throw new SATParseError('Expecting more tokens when parsing expression');
-    return parseGate(parseSingleExpression());
-  };
-  const parseSingleExpression = (): SATNode => {
-    if (!hasMore()) throw new SATParseError('Expecting more tokens when parsing single expression');
-    const token = next();
-    switch (token) {
-      case '(':
-        return parseExpression();
-      case ')':
-      case '&&':
-      case '||':
-        throw new SATParseError(`Invalid token ${token} when parsing expression`);
-      case '!': {
-        const child = parseSingleExpression();
-        const notNode = new SATNode(SATNodeType.NOT);
-        notNode.leftChild = child;
-        child.parent = notNode;
-        return notNode;
+  const parseLevel = (level: number): SATNode => {
+    if (level === LEVELS.length) return parseUnary();
+    let left = parseLevel(level + 1);
+    const ops: SATNodeType[] = [];
+    while (hasMore()) {
+      const type = binaryType(peek());
+      if (type === undefined || !LEVELS[level].includes(type)) break;
+      const token = next();
+      ops.push(type);
+      if (ops.length > 1 && ops.some((t) => NON_ASSOCIATIVE.has(t))) {
+        throw new SATParseError(`Ambiguous chain at ${token}: add parentheses around operands of !& / !| (nand / nor)`);
       }
-      default:
-        return SATNode.variable(token);
+      left = SATNode.gate(type, left, parseLevel(level + 1));
     }
+    return left;
   };
-  const parseGate = (current: SATNode): SATNode => {
-    if (!hasMore()) return current;
+
+  const parseUnary = (): SATNode => {
     const token = next();
-    if (token === ')') return current;
-    if (token !== '&&' && token !== '||') {
-      throw new SATParseError(`Expecting && or || or ), got ${token}`);
+    const kw = keyword(token);
+    if (token === '!' || kw === 'not') return SATNode.gate(T.NOT, parseUnary());
+    if (token === '(') {
+      const node = parseLevel(0);
+      if (!hasMore() || next() !== ')') throw new SATParseError('Expected )');
+      return node;
     }
-    const gate = new SATNode(token === '&&' ? SATNodeType.AND : SATNodeType.OR);
-    gate.leftChild = current;
-    current.parent = gate;
-    const right = parseSingleExpression();
-    right.parent = gate;
-    gate.rightChild = right;
-    return parseGate(gate);
+    if (kw === 'true') return SATNode.gate(T.TRUE);
+    if (kw === 'false') return SATNode.gate(T.FALSE);
+    if (token === ')' || KEYWORDS.has(kw) || binaryType(token) !== undefined) {
+      throw new SATParseError(`Invalid token ${token} when parsing expression`);
+    }
+    return SATNode.variable(token);
   };
-  const root = parseExpression();
-  if (hasMore()) throw new SATParseError(`Unexpected token ${tokens[pos]}`);
+
+  const root = parseLevel(0);
+  if (hasMore()) throw new SATParseError(`Unexpected token ${peek()}`);
   return root;
 }
 
 /**
- * Converts a formula to a configuration with VARIABLE, SPLIT, AND, OR, NOT and END nodes.
- * Node ids match the Java implementation (including its HashMap iteration order over variables).
+ * Converts a formula to a configuration with VARIABLE, SPLIT and END nodes plus one node per gate,
+ * labelled by its type (AND, OR, NOT, NAND, NOR, XOR, XNOR, TRUE, FALSE). For formulas using only
+ * &&, || and !, node ids match the Java implementation (including its HashMap iteration order over
+ * variables).
  */
 export function parseSAT(expr: string): Configuration {
   const root = parseSATExpression(expr);
@@ -69,19 +106,8 @@ export function parseSAT(expr: string): Configuration {
 
   const counts = new Map<string, number>();
   const countVariables = (node: SATNode) => {
-    switch (node.type) {
-      case SATNodeType.AND:
-      case SATNodeType.OR:
-        countVariables(node.left);
-        countVariables(node.right);
-        break;
-      case SATNodeType.NOT:
-        countVariables(node.left);
-        break;
-      case SATNodeType.VAR:
-        counts.set(node.varID, (counts.get(node.varID) ?? 0) + 1);
-        break;
-    }
+    if (node.isVariable()) counts.set(node.varID, (counts.get(node.varID) ?? 0) + 1);
+    else node.children().forEach(countVariables);
   };
   countVariables(root);
   const varKeys = javaHashMapOrder([...counts.keys()]);
@@ -97,25 +123,15 @@ export function parseSAT(expr: string): Configuration {
 
   const nodes = new Map<SATNode, Node>();
   const makeNodes = (node: SATNode) => {
-    switch (node.type) {
-      case SATNodeType.AND:
-      case SATNodeType.OR:
-        makeNodes(node.left);
-        makeNodes(node.right);
-        nodes.set(node, new Node(NodeType.LABELLED, node.type, id++, 2, 1));
-        break;
-      case SATNodeType.NOT:
-        makeNodes(node.left);
-        nodes.set(node, new Node(NodeType.LABELLED, 'NOT', id++, 1, 1));
-        break;
-      case SATNodeType.VAR: {
-        const list = variableNodes.get(node.varID) as Node[];
-        const idx = labelCount.get(node.varID) as number;
-        nodes.set(node, list[Math.min(idx + 1, list.length - 1)]);
-        labelCount.set(node.varID, idx + 1);
-        break;
-      }
+    if (node.isVariable()) {
+      const list = variableNodes.get(node.varID) as Node[];
+      const idx = labelCount.get(node.varID) as number;
+      nodes.set(node, list[Math.min(idx + 1, list.length - 1)]);
+      labelCount.set(node.varID, idx + 1);
+      return;
     }
+    node.children().forEach(makeNodes);
+    nodes.set(node, new Node(NodeType.LABELLED, node.type, id++, arity(node.type), 1));
   };
   makeNodes(root);
   const nodeOf = (n: SATNode) => nodes.get(n) as Node;
@@ -134,21 +150,12 @@ export function parseSAT(expr: string): Configuration {
 
   const varOutPorts = new Map<string, Port[]>(varKeys.map((k) => [k, []]));
   const getVarNodePorts = (node: SATNode, isLeft: boolean) => {
-    switch (node.type) {
-      case SATNodeType.AND:
-      case SATNodeType.OR:
-        getVarNodePorts(node.left, true);
-        getVarNodePorts(node.right, false);
-        break;
-      case SATNodeType.NOT:
-        getVarNodePorts(node.left, true);
-        break;
-      case SATNodeType.VAR: {
-        const parent = nodeOf(node.parent as SATNode);
-        (varOutPorts.get(node.varID) as Port[]).push(parent.getInputPort(isLeft ? 0 : 1));
-        break;
-      }
+    if (node.isVariable()) {
+      const parent = nodeOf(node.parent as SATNode);
+      (varOutPorts.get(node.varID) as Port[]).push(parent.getInputPort(isLeft ? 0 : 1));
+      return;
     }
+    node.children().forEach((c, i) => getVarNodePorts(c, i === 0));
   };
   getVarNodePorts(root, true);
 
@@ -179,23 +186,15 @@ export function parseSAT(expr: string): Configuration {
     return nodeOf(node.parent as SATNode).getInputPort(isLeft ? 0 : 1);
   };
   const build = (node: SATNode, isLeft: boolean) => {
-    const inPorts: Port[] = [];
-    switch (node.type) {
-      case SATNodeType.AND:
-      case SATNodeType.OR:
-        build(node.left, true);
-        inPorts.push(childPort(node.left));
-        build(node.right, false);
-        inPorts.push(childPort(node.right));
-        break;
-      case SATNodeType.NOT:
-        build(node.left, true);
-        inPorts.push(childPort(node.left));
-        break;
-      case SATNodeType.VAR:
-        labelCount.set(node.varID, (labelCount.get(node.varID) as number) - 1);
-        return;
+    if (node.isVariable()) {
+      labelCount.set(node.varID, (labelCount.get(node.varID) as number) - 1);
+      return;
     }
+    const inPorts: Port[] = [];
+    node.children().forEach((c, i) => {
+      build(c, i === 0);
+      inPorts.push(childPort(c));
+    });
     connected.push({ node: nodeOf(node), inputs: inPorts, outputs: [parentPort(node, isLeft)] });
   };
   build(root, true);

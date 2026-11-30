@@ -7,10 +7,22 @@ export class SATParseError extends Error {
 
 const isLetterOrDigit = (c: string) => /[\p{L}\p{Nd}]/u.test(c);
 
-/** Tokens: ( ) ! && || and alphanumeric identifiers. Whitespace is skipped. */
+/**
+ * Tokens: ( ) ! && || !& !| == != and alphanumeric identifiers (variables and keywords). Whitespace is
+ * skipped.
+ */
 export function tokenizeSAT(expression: string): string[] {
   const tokens: string[] = [];
   let idx = 0;
+  const expectNext = (c: string, expected: string) => {
+    if (expression.charAt(idx) !== expected) {
+      throw new SATParseError(
+        `Expected ${expected} after ${c} at input index ${idx}. Got ${expression.charAt(idx) || 'end of input'}`,
+      );
+    }
+    idx++;
+    tokens.push(c + expected);
+  };
   while (idx < expression.length) {
     const c = expression.charAt(idx);
     idx++;
@@ -22,16 +34,22 @@ export function tokenizeSAT(expression: string): string[] {
         break;
       case '(':
       case ')':
-      case '!':
         tokens.push(c);
         break;
+      case '!': {
+        const next = expression.charAt(idx);
+        if (next === '&' || next === '|' || next === '=') {
+          idx++;
+          tokens.push(c + next);
+        } else {
+          tokens.push(c);
+        }
+        break;
+      }
       case '&':
       case '|':
-        if (expression.charAt(idx) !== c) {
-          throw new SATParseError(`Expected ${c} at input index ${idx}. Got ${expression.charAt(idx) || 'end of input'}`);
-        }
-        idx++;
-        tokens.push(c + c);
+      case '=':
+        expectNext(c, c);
         break;
       default: {
         if (!isLetterOrDigit(c)) {

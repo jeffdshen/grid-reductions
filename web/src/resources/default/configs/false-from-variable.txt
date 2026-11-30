@@ -1,0 +1,13 @@
+FALSE
+input 0 0
+output 5 1
+node 1 VARIABLE 0 1
+node 2 SPLIT 1 2
+node 3 NOT 1 1
+node 4 AND 2 1
+
+0
+1 (2,0)
+2 (4,0) (3,0)
+3 (4,1)
+4 (5,0)
