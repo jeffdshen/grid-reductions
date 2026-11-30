@@ -66,9 +66,9 @@ describe('LPGadgetPlacer', () => {
     );
     const layout = crossingLoops();
     const placement = new LPGadgetPlacer(gadgets).place(layout);
-    const check = validatePlacement(layout, placement.config, placement.nodeGadgets);
+    const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout });
     expect(check.errors).toEqual([]);
-    expect(check.netlist.size).toBe(2);
+    expect(check.netlist.edges.size).toBe(2);
     const grid = placement.config.toGrid(gadgets.empty);
     expect([check.sizeX, check.sizeY]).toEqual([grid.sizeX, grid.sizeY]);
   });

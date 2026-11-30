@@ -25,8 +25,8 @@ describe('alignment of Java golden layouts', () => {
     const golden = parseStringGrid(readExample(spec.base, gridFile));
     expect([grid.sizeX, grid.sizeY]).toEqual([golden.sizeX, golden.sizeY]);
 
-    const check = validatePlacement(layout, placement.config, placement.nodeGadgets);
+    const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout });
     expect(check.errors).toEqual([]);
-    expect(check.netlist.size).toBeGreaterThan(0);
+    expect(check.netlist.edges.size).toBeGreaterThan(0);
   });
 });

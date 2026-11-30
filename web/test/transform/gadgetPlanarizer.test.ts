@@ -26,7 +26,7 @@ describe('GadgetPlanarizer', () => {
 
     const layout = new GadgetPlanarizer(gadgets, { random: seededRandom(4) }).process(atomic);
     const placement = new LPGadgetPlacer(gadgets).place(layout);
-    const check = validatePlacement(layout, placement.config, placement.nodeGadgets, atomic);
+    const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic });
     expect(check.errors).toEqual([]);
   });
 });

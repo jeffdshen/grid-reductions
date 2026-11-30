@@ -24,13 +24,13 @@ describe('full pipeline', () => {
         `grid ${grid.sizeX}x${grid.sizeY} in ${(t2 - t1).toFixed(0)}ms`,
     );
 
-    const check = validatePlacement(layout, placement.config, placement.nodeGadgets, atomic);
+    const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic });
     expect(check.errors).toEqual([]);
     expect([check.sizeX, check.sizeY]).toEqual([grid.sizeX, grid.sizeY]);
 
     // the layout survives a write/parse round trip
     const reparsed = parseCellConfiguration(writeCellConfiguration(layout));
-    expect([...cellNetlist(reparsed)].sort()).toEqual([...cellNetlist(layout)].sort());
+    expect(cellNetlist(reparsed)).toEqual(cellNetlist(layout));
   });
 
   it.each(['Akari', 'Minesweeper'])('%s resolves xor, xnor, nand, nor and constants to its gadgets', async (name) => {
@@ -43,7 +43,7 @@ describe('full pipeline', () => {
     const atomic = pipeline.substitute(pipeline.parseFormula('a !& true'));
     const layout = pipeline.planarize(atomic, { random: seededRandom(1) });
     const placement = pipeline.align(layout);
-    expect(validatePlacement(layout, placement.config, placement.nodeGadgets, atomic).errors).toEqual([]);
+    expect(validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic }).errors).toEqual([]);
   });
 
   it('chooses among rotated and reflected node gadget variants', async () => {
@@ -77,13 +77,13 @@ describe('full pipeline', () => {
 
     const placement = pipeline.align(layout);
     const grid = pipeline.toGrid(placement);
-    expect(validatePlacement(layout, placement.config, placement.nodeGadgets, atomic).errors).toEqual([]);
+    expect(validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic }).errors).toEqual([]);
 
     // the chosen variants survive a write/parse round trip and align to the same grid
     const reparsed = parseCellConfiguration(writeCellConfiguration(layout));
     expect(variants(reparsed)).toEqual(variants(layout));
     const placement2 = pipeline.align(reparsed);
-    expect(validatePlacement(reparsed, placement2.config, placement2.nodeGadgets, atomic).errors).toEqual([]);
+    expect(validatePlacement(placement2.config, placement2.nodeGadgets, { layout: reparsed, atomic: atomic }).errors).toEqual([]);
     const grid2 = pipeline.toGrid(placement2);
     expect([grid2.sizeX, grid2.sizeY]).toEqual([grid.sizeX, grid.sizeY]);
   });

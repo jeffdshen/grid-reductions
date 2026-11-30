@@ -9,7 +9,7 @@ The layout lives in `src/`, which mirrors the Java packages:
 - `parser/`: text formats for gadgets, configurations, layouts, grids, and SAT formulas.
 - `transform/`: substitution, planarization (`planar/`), alignment (`lpGadgetPlacer.ts`, `placer/`), and wiring (`wiring/`).
 - `transform/lp/`: an exact difference-constraint solver. It replaces JOptimizer, because every alignment constraint has the form `x - y <= c`, so the least solution is optimal and integral.
-- `verify/`: a placement validator. It checks for overlaps and dangling ports, and that the connections traced through the gadgets match the layout and the formula.
+- `verify/`: a placement validator. It checks for overlaps, dangling ports and gadgets that no connection passes through. It also checks that the circuit traced through the gadgets, including each node's gadget name, matches the formula's circuit and/or the layout.
 - `reduction/`: JSON reduction specs (the Java XML equivalent), data loading, and the pipeline.
 - `play/`: pure, game-agnostic interactive puzzle engines (currently constraint-solving Minesweeper).
 - `ui/`: the page, interactive canvas player, and the Web Worker that runs the pipeline.
