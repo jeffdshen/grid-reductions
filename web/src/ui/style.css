@@ -1,0 +1,64 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: light dark;
+}
+body {
+  margin: 0 auto;
+  max-width: 1200px;
+  padding: 1rem;
+}
+h1 {
+  margin: 0 0 0.25rem;
+}
+#controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  align-items: end;
+  margin: 1rem 0;
+}
+#controls label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  gap: 0.2rem;
+}
+#controls label.wide {
+  flex: 1 1 18rem;
+}
+#controls input[type='number'] {
+  width: 5rem;
+}
+#formula {
+  font-family: ui-monospace, monospace;
+}
+button {
+  padding: 0.4rem 1rem;
+}
+#status {
+  min-height: 1.5rem;
+  white-space: pre-wrap;
+}
+#status.error {
+  color: #c00;
+}
+.toolbar {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+#canvasWrap {
+  overflow: auto;
+  max-height: 80vh;
+  border: 1px solid #8884;
+}
+#canvas {
+  image-rendering: pixelated;
+  display: block;
+}
+pre {
+  font-size: 0.7rem;
+  overflow: auto;
+  max-height: 50vh;
+}

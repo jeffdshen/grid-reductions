@@ -1,0 +1,143 @@
+{
+  "name": "Akari",
+  "base": "Akari",
+  "formula": "!x || ((x && y) || z)",
+  "gadgets": [
+    {
+      "input": {
+        "file": "gadgets/and.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/crossover.txt"
+      },
+      "type": "crossover",
+      "symmetries": "rotation"
+    },
+    {
+      "input": {
+        "file": "gadgets/empty.txt"
+      },
+      "type": "empty"
+    },
+    {
+      "input": {
+        "file": "gadgets/end.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/not.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/or.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/split.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/split-not.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/terminator.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/turn.txt"
+      },
+      "type": "turn",
+      "symmetries": "all"
+    },
+    {
+      "input": {
+        "file": "gadgets/variable.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "wires/wire-3.txt"
+      },
+      "type": "wire",
+      "symmetries": "all"
+    },
+    {
+      "input": {
+        "file": "wires/wire-4.txt"
+      },
+      "type": "wire",
+      "symmetries": "all"
+    },
+    {
+      "input": {
+        "file": "wires/wire-5.txt"
+      },
+      "type": "wire",
+      "symmetries": "all"
+    }
+  ],
+  "configs": [
+    {
+      "file": "configs/not.txt"
+    },
+    {
+      "file": "configs/split.txt"
+    },
+    {
+      "default": "configs/and-from-not-nor.txt"
+    },
+    {
+      "default": "configs/nand-from-not-and.txt"
+    },
+    {
+      "default": "configs/nor-from-not-or.txt"
+    },
+    {
+      "default": "configs/not-from-nand.txt"
+    },
+    {
+      "default": "configs/not-from-nor.txt"
+    },
+    {
+      "default": "configs/or-from-not-nand.txt"
+    }
+  ],
+  "images": {
+    "sizeX": 16,
+    "sizeY": 16,
+    "images": {
+      "x": {
+        "file": "images/black16.png"
+      },
+      ".": {
+        "file": "images/blank16.png"
+      },
+      "1": {
+        "file": "images/one16.png"
+      },
+      "2": {
+        "file": "images/two16.png"
+      },
+      "0": {
+        "file": "images/zero16.png"
+      }
+    }
+  },
+  "layouts": [
+    "akari-layout.txt",
+    "akari-and-layout.txt",
+    "akari-and-opt-layout.txt",
+    "akari-or-layout.txt",
+    "akari-mcphail-unopt-layout.txt",
+    "akari-mcphail-opt-layout.txt"
+  ]
+}

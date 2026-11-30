@@ -1,0 +1,127 @@
+import { type Cell, CellType, CrossoverCell, TurnCell, WireCell } from '../../types/configuration/cells';
+import type { CellConfiguration } from '../../types/configuration/cellConfiguration';
+import { Direction } from '../../types/direction';
+import { Side } from '../../types/side';
+import { JavaPriorityQueue } from '../../utils/javaPriorityQueue';
+import { IllegalArgumentError } from '../../utils/preconditions';
+import type { CostFunction } from './costFunction';
+
+interface QueueNode {
+  v: number;
+  dist: number;
+}
+
+/**
+ * Shortest wire paths from a port side through the cell grid. Graph nodes are cell sides; a path can
+ * go straight or turn through empty cells, and cross existing wires straight through.
+ * If isInput, the path is built backwards (from an input port to the output it connects to).
+ */
+export class DijkstrasPather {
+  private readonly sizeY: number;
+  private readonly dist: Float64Array;
+  private readonly prev: Int32Array;
+  private readonly seen: Uint8Array;
+  private readonly startKey: number;
+
+  constructor(
+    private readonly grid: CellConfiguration,
+    private readonly start: Side,
+    private readonly cost: CostFunction,
+    private readonly isInput: boolean,
+  ) {
+    this.sizeY = grid.sizeY;
+    const n = grid.sizeX * grid.sizeY * 4;
+    this.dist = new Float64Array(n).fill(Infinity);
+    this.prev = new Int32Array(n).fill(-1);
+    this.seen = new Uint8Array(n);
+    if (!grid.isValid(start.location)) throw new IllegalArgumentError(`Start ${start} is outside the grid`);
+    this.startKey = this.key(start);
+    this.run();
+  }
+
+  private key(s: Side): number {
+    return (s.x * this.sizeY + s.y) * 4 + s.direction.ordinal;
+  }
+
+  private keyXY(x: number, y: number, d: Direction): number {
+    return (x * this.sizeY + y) * 4 + d.ordinal;
+  }
+
+  private side(key: number): Side {
+    const d = Direction.values()[key & 3];
+    const cell = key >> 2;
+    return new Side(Math.floor(cell / this.sizeY), cell % this.sizeY, d);
+  }
+
+  private run(): void {
+    const queue = new JavaPriorityQueue<QueueNode>((a, b) => a.dist - b.dist);
+    this.dist[this.startKey] = 0;
+    queue.add({ v: this.startKey, dist: 0 });
+    while (!queue.isEmpty()) {
+      const u = queue.poll() as QueueNode;
+      if (this.seen[u.v]) continue;
+      this.seen[u.v] = 1;
+      this.forEachNeighbor(u.v, (v, w) => {
+        if (this.seen[v]) return;
+        const alt = u.dist + w;
+        if (alt < this.dist[v]) {
+          this.dist[v] = alt;
+          this.prev[v] = u.v;
+          queue.add({ v, dist: alt });
+        }
+      });
+    }
+  }
+
+  /** Neighbors of the side u: moving through the cell on the other side of u. */
+  private forEachNeighbor(u: number, visit: (v: number, cost: number) => void): void {
+    const s = this.side(u);
+    const d = s.direction.opposite();
+    const x = s.x + s.direction.x;
+    const y = s.y + s.direction.y;
+    if (!this.grid.isValidXY(x, y)) return;
+    const c = this.grid.getCellXY(x, y);
+    const loc = s.location.add(s.direction);
+    const isInput = this.isInput;
+    if (c.cellType === CellType.WIRE) {
+      const next: Cell = new CrossoverCell(c.getOutputDirection(0), isInput ? d.opposite() : d);
+      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(next, loc));
+    } else if (c.cellType === CellType.EMPTY) {
+      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(WireCell.getWire(isInput ? d.opposite() : d), loc));
+      const cw = d.clockwise();
+      const turnCW = isInput ? new TurnCell(cw, d) : new TurnCell(d, cw);
+      visit(this.keyXY(x, y, cw), this.cost.getCost(turnCW, loc));
+      const acw = d.anticlockwise();
+      const turnACW = isInput ? new TurnCell(acw, d) : new TurnCell(d, acw);
+      visit(this.keyXY(x, y, acw), this.cost.getCost(turnACW, loc));
+    }
+  }
+
+  isPathable(s: Side): boolean {
+    return this.grid.isValid(s.location) && this.seen[this.key(s)] === 1;
+  }
+
+  /** Whether there is a path ending at side `end` (i.e. entering the cell through end). */
+  canReach(end: Side): boolean {
+    return this.isPathable(end.opposite());
+  }
+
+  distanceTo(end: Side): number {
+    if (!this.canReach(end)) throw new IllegalArgumentError(`Illegal input, no path from ${this.start} to ${end}`);
+    return this.dist[this.key(end.opposite())];
+  }
+
+  /** Path as a list of sides: start, then pairs of (entry, exit) sides of each traversed cell, then end. */
+  getPath(end: Side): Side[] {
+    if (!this.canReach(end)) throw new IllegalArgumentError(`Illegal input, no path from ${this.start} to ${end}`);
+    const path: Side[] = [end];
+    let cur = this.key(end.opposite());
+    while (cur !== this.startKey) {
+      path.push(this.side(cur));
+      cur = this.prev[cur];
+      path.push(this.side(cur).opposite());
+    }
+    path.push(this.side(cur));
+    return path.reverse();
+  }
+}

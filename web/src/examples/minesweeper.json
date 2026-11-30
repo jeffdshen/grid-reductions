@@ -1,0 +1,139 @@
+{
+  "name": "Minesweeper",
+  "base": "MineSweeper",
+  "formula": "(x || y) && (z || !x)",
+  "gadgets": [
+    {
+      "input": {
+        "file": "gadgets/and.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/crossover.txt"
+      },
+      "type": "crossover",
+      "symmetries": "rotation"
+    },
+    {
+      "input": {
+        "file": "gadgets/empty.txt"
+      },
+      "type": "empty"
+    },
+    {
+      "input": {
+        "file": "gadgets/end.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/not.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/or.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/split.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/terminator.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "gadgets/turn.txt"
+      },
+      "type": "turn",
+      "symmetries": "all"
+    },
+    {
+      "input": {
+        "file": "gadgets/variable.txt"
+      }
+    },
+    {
+      "input": {
+        "file": "wires/wire-3.txt"
+      },
+      "type": "wire",
+      "symmetries": "all"
+    },
+    {
+      "input": {
+        "file": "wires/wire-7.txt"
+      },
+      "type": "wire",
+      "symmetries": "all"
+    }
+  ],
+  "configs": [
+    {
+      "default": "configs/and-from-not-nor.txt"
+    },
+    {
+      "default": "configs/nand-from-not-and.txt"
+    },
+    {
+      "default": "configs/nor-from-not-or.txt"
+    },
+    {
+      "default": "configs/not-from-nand.txt"
+    },
+    {
+      "default": "configs/not-from-nor.txt"
+    },
+    {
+      "default": "configs/or-from-not-nand.txt"
+    }
+  ],
+  "images": {
+    "sizeX": 16,
+    "sizeY": 16,
+    "images": {
+      "x": {
+        "file": "images/0.png"
+      },
+      "1": {
+        "file": "images/1.png"
+      },
+      "2": {
+        "file": "images/2.png"
+      },
+      "3": {
+        "file": "images/3.png"
+      },
+      "4": {
+        "file": "images/4.png"
+      },
+      "5": {
+        "file": "images/5.png"
+      },
+      "6": {
+        "file": "images/6.png"
+      },
+      "7": {
+        "file": "images/7.png"
+      },
+      "8": {
+        "file": "images/8.png"
+      },
+      "F": {
+        "file": "images/flag.png"
+      },
+      ".": {
+        "file": "images/unknown.png"
+      }
+    }
+  },
+  "layouts": [
+    "minesweeper-layout.txt",
+    "minesweeper-opt-layout.txt"
+  ]
+}
