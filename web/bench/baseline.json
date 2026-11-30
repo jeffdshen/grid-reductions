@@ -1,0 +1,1416 @@
+{
+ "createdAt": "2026-11-30T13:14:07.116Z",
+ "commit": "ab0b89f",
+ "settings": {
+  "seeds": [
+   1,
+   2,
+   3
+  ],
+  "quick": false
+ },
+ "summaries": [
+  {
+   "key": "akari-example | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 999,
+    "median": 1060,
+    "max": 1107
+   },
+   "best": "27x37",
+   "medianFill": 0.424,
+   "medianPlanarizeMs": 8711
+  },
+  {
+   "key": "akari-example | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 5396,
+    "median": 6336,
+    "max": 7990
+   },
+   "best": "76x71",
+   "medianFill": 0.279,
+   "medianPlanarizeMs": 6353
+  },
+  {
+   "key": "minesweeper-example | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 1176,
+    "median": 1188,
+    "max": 1426
+   },
+   "best": "42x28",
+   "medianFill": 0.39,
+   "medianPlanarizeMs": 8780
+  },
+  {
+   "key": "minesweeper-example | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 8262,
+    "median": 12320,
+    "max": 14040
+   },
+   "best": "102x81",
+   "medianFill": 0.238,
+   "medianPlanarizeMs": 5648
+  },
+  {
+   "key": "reuse-5 | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 3132,
+    "median": 3364,
+    "max": 4399
+   },
+   "best": "58x54",
+   "medianFill": 0.41,
+   "medianPlanarizeMs": 39625
+  },
+  {
+   "key": "reuse-5 | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 34161,
+    "median": 35820,
+    "max": 39984
+   },
+   "best": "177x193",
+   "medianFill": 0.219,
+   "medianPlanarizeMs": 30527
+  },
+  {
+   "key": "xor-3 | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 4958,
+    "median": 10400,
+    "max": 12528
+   },
+   "best": "67x74",
+   "medianFill": 0.414,
+   "medianPlanarizeMs": 191755
+  },
+  {
+   "key": "xor-3 | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 39372,
+    "median": 40572,
+    "max": 46056
+   },
+   "best": "204x193",
+   "medianFill": 0.225,
+   "medianPlanarizeMs": 134243
+  },
+  {
+   "key": "constants | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 5110,
+    "median": 8439,
+    "max": 19019
+   },
+   "best": "70x73",
+   "medianFill": 0.298,
+   "medianPlanarizeMs": 96605
+  },
+  {
+   "key": "constants | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 27020,
+    "median": 28304,
+    "max": 42387
+   },
+   "best": "193x140",
+   "medianFill": 0.187,
+   "medianPlanarizeMs": 82154
+  },
+  {
+   "key": "cnf-3v-2c | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 6560,
+    "median": 7440,
+    "max": 8188
+   },
+   "best": "80x82",
+   "medianFill": 0.371,
+   "medianPlanarizeMs": 75868
+  },
+  {
+   "key": "cnf-3v-2c | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 37829,
+    "median": 39951,
+    "max": 43860
+   },
+   "best": "209x181",
+   "medianFill": 0.189,
+   "medianPlanarizeMs": 56573
+  },
+  {
+   "key": "tree-3v-6 | Akari | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 8550,
+    "median": 10101,
+    "max": 14351
+   },
+   "best": "75x114",
+   "medianFill": 0.354,
+   "medianPlanarizeMs": 96191
+  },
+  {
+   "key": "tree-3v-6 | Minesweeper | spec",
+   "runs": 3,
+   "valid": 3,
+   "area": {
+    "min": 39140,
+    "median": 52245,
+    "max": 56640
+   },
+   "best": "206x190",
+   "medianFill": 0.204,
+   "medianPlanarizeMs": 78921
+  }
+ ],
+ "records": [
+  {
+   "case": "akari-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 6,
+    "planarize": 11156,
+    "align": 9,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 27,
+    "sizeY": 37,
+    "area": 999,
+    "gadgets": {
+     "node": 9,
+     "wire": 13,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 174,
+    "fill": 0.4244244244244244
+   }
+  },
+  {
+   "case": "akari-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 2,
+    "planarize": 6589,
+    "align": 6,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 41,
+    "sizeY": 27,
+    "area": 1107,
+    "gadgets": {
+     "node": 9,
+     "wire": 14,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 195,
+    "fill": 0.4019873532068654
+   }
+  },
+  {
+   "case": "akari-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 1,
+    "planarize": 8711,
+    "align": 11,
+    "validate": 6
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 53,
+    "sizeY": 20,
+    "area": 1060,
+    "gadgets": {
+     "node": 9,
+     "wire": 22,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 249,
+    "fill": 0.4707547169811321
+   }
+  },
+  {
+   "case": "akari-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 3,
+    "planarize": 5385,
+    "align": 7,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 76,
+    "sizeY": 71,
+    "area": 5396,
+    "gadgets": {
+     "node": 9,
+     "wire": 40,
+     "turn": 3,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 936,
+    "fill": 0.3052260934025204
+   }
+  },
+  {
+   "case": "akari-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 6353,
+    "align": 5,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 85,
+    "sizeY": 94,
+    "area": 7990,
+    "gadgets": {
+     "node": 9,
+     "wire": 46,
+     "turn": 3,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 1016,
+    "fill": 0.21614518147684605
+   }
+  },
+  {
+   "case": "akari-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 7103,
+    "align": 9,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 66,
+    "sizeY": 96,
+    "area": 6336,
+    "gadgets": {
+     "node": 9,
+     "wire": 59,
+     "turn": 3,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 1055,
+    "fill": 0.27872474747474746
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 9181,
+    "align": 2,
+    "validate": 0
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 36,
+    "sizeY": 33,
+    "area": 1188,
+    "gadgets": {
+     "node": 9,
+     "wire": 16,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 213,
+    "fill": 0.3897306397306397
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 7758,
+    "align": 7,
+    "validate": 4
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 42,
+    "sizeY": 28,
+    "area": 1176,
+    "gadgets": {
+     "node": 9,
+     "wire": 17,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 225,
+    "fill": 0.4039115646258503
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 8780,
+    "align": 8,
+    "validate": 0
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 46,
+    "sizeY": 31,
+    "area": 1426,
+    "gadgets": {
+     "node": 9,
+     "wire": 22,
+     "turn": 4,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 306,
+    "fill": 0.3899018232819074
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 5994,
+    "align": 15,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 140,
+    "sizeY": 88,
+    "area": 12320,
+    "gadgets": {
+     "node": 9,
+     "wire": 93,
+     "turn": 11,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 2293,
+    "fill": 0.24383116883116884
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 5648,
+    "align": 8,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 104,
+    "sizeY": 135,
+    "area": 14040,
+    "gadgets": {
+     "node": 9,
+     "wire": 107,
+     "turn": 12,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 2331,
+    "fill": 0.21666666666666667
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 5127,
+    "align": 10,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 102,
+    "sizeY": 81,
+    "area": 8262,
+    "gadgets": {
+     "node": 9,
+     "wire": 50,
+     "turn": 3,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 1254,
+    "fill": 0.23783587509077705
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 71132,
+    "align": 9,
+    "validate": 4
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 58,
+    "sizeY": 58,
+    "area": 3364,
+    "gadgets": {
+     "node": 10,
+     "wire": 71,
+     "turn": 12,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 552,
+    "routingCells": 873,
+    "fill": 0.423602853745541
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 39625,
+    "align": 36,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 53,
+    "sizeY": 83,
+    "area": 4399,
+    "gadgets": {
+     "node": 10,
+     "wire": 79,
+     "turn": 25,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 552,
+    "routingCells": 1167,
+    "fill": 0.3907706296885656
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 32955,
+    "align": 6,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 58,
+    "sizeY": 54,
+    "area": 3132,
+    "gadgets": {
+     "node": 10,
+     "wire": 55,
+     "turn": 14,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 552,
+    "routingCells": 732,
+    "fill": 0.4099616858237548
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 30527,
+    "align": 32,
+    "validate": 11
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 168,
+    "sizeY": 238,
+    "area": 39984,
+    "gadgets": {
+     "node": 10,
+     "wire": 361,
+     "turn": 36,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1523,
+    "routingCells": 7231,
+    "fill": 0.21893757503001202
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 25366,
+    "align": 34,
+    "validate": 15
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 199,
+    "sizeY": 180,
+    "area": 35820,
+    "gadgets": {
+     "node": 10,
+     "wire": 332,
+     "turn": 36,
+     "crossover": 5,
+     "other": 0
+    },
+    "nodeCells": 1523,
+    "routingCells": 7218,
+    "fill": 0.24402568397543273
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 41320,
+    "align": 25,
+    "validate": 16
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 177,
+    "sizeY": 193,
+    "area": 34161,
+    "gadgets": {
+     "node": 10,
+     "wire": 293,
+     "turn": 27,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1523,
+    "routingCells": 5749,
+    "fill": 0.2128743303767454
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 300759,
+    "align": 63,
+    "validate": 4
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 116,
+    "sizeY": 108,
+    "area": 12528,
+    "gadgets": {
+     "node": 16,
+     "wire": 389,
+     "turn": 52,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 676,
+    "routingCells": 4509,
+    "fill": 0.4138729246487867
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 1,
+    "planarize": 181795,
+    "align": 7,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 67,
+    "sizeY": 74,
+    "area": 4958,
+    "gadgets": {
+     "node": 16,
+     "wire": 109,
+     "turn": 21,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 676,
+    "routingCells": 1413,
+    "fill": 0.4213392496974587
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 191755,
+    "align": 29,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 104,
+    "sizeY": 100,
+    "area": 10400,
+    "gadgets": {
+     "node": 16,
+     "wire": 187,
+     "turn": 30,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 676,
+    "routingCells": 2807,
+    "fill": 0.33490384615384616
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 134243,
+    "align": 45,
+    "validate": 10
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 202,
+    "sizeY": 228,
+    "area": 46056,
+    "gadgets": {
+     "node": 16,
+     "wire": 510,
+     "turn": 38,
+     "crossover": 2,
+     "other": 0
+    },
+    "nodeCells": 1849,
+    "routingCells": 8520,
+    "fill": 0.2251389612645475
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 96889,
+    "align": 31,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 161,
+    "sizeY": 252,
+    "area": 40572,
+    "gadgets": {
+     "node": 16,
+     "wire": 354,
+     "turn": 26,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1849,
+    "routingCells": 6782,
+    "fill": 0.2127329192546584
+   }
+  },
+  {
+   "case": "xor-3",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 139691,
+    "align": 13,
+    "validate": 4
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 204,
+    "sizeY": 193,
+    "area": 39372,
+    "gadgets": {
+     "node": 16,
+     "wire": 371,
+     "turn": 31,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1849,
+    "routingCells": 7323,
+    "fill": 0.23295743167733415
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 96605,
+    "align": 13,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 87,
+    "sizeY": 97,
+    "area": 8439,
+    "gadgets": {
+     "node": 16,
+     "wire": 155,
+     "turn": 30,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 564,
+    "routingCells": 1953,
+    "fill": 0.2982580874511198
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 102351,
+    "align": 20,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 133,
+    "sizeY": 143,
+    "area": 19019,
+    "gadgets": {
+     "node": 16,
+     "wire": 380,
+     "turn": 53,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 564,
+    "routingCells": 4916,
+    "fill": 0.28813291971186705
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 65177,
+    "align": 9,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 70,
+    "sizeY": 73,
+    "area": 5110,
+    "gadgets": {
+     "node": 16,
+     "wire": 104,
+     "turn": 25,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 564,
+    "routingCells": 1410,
+    "fill": 0.3863013698630137
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 56174,
+    "align": 13,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 213,
+    "sizeY": 199,
+    "area": 42387,
+    "gadgets": {
+     "node": 16,
+     "wire": 373,
+     "turn": 33,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 1502,
+    "routingCells": 6411,
+    "fill": 0.1866845966923821
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 82154,
+    "align": 19,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 193,
+    "sizeY": 140,
+    "area": 27020,
+    "gadgets": {
+     "node": 16,
+     "wire": 172,
+     "turn": 9,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 1502,
+    "routingCells": 3062,
+    "fill": 0.1689119170984456
+   }
+  },
+  {
+   "case": "constants",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 87684,
+    "align": 19,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 244,
+    "sizeY": 116,
+    "area": 28304,
+    "gadgets": {
+     "node": 16,
+     "wire": 199,
+     "turn": 18,
+     "crossover": 4,
+     "other": 0
+    },
+    "nodeCells": 1502,
+    "routingCells": 4469,
+    "fill": 0.21095958168456755
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 45979,
+    "align": 8,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 93,
+    "sizeY": 80,
+    "area": 7440,
+    "gadgets": {
+     "node": 16,
+     "wire": 162,
+     "turn": 17,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 433,
+    "routingCells": 2330,
+    "fill": 0.3713709677419355
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 1,
+    "planarize": 75868,
+    "align": 9,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 92,
+    "sizeY": 89,
+    "area": 8188,
+    "gadgets": {
+     "node": 16,
+     "wire": 161,
+     "turn": 27,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 433,
+    "routingCells": 2483,
+    "fill": 0.35613092330239376
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 80364,
+    "align": 9,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 80,
+    "sizeY": 82,
+    "area": 6560,
+    "gadgets": {
+     "node": 16,
+     "wire": 124,
+     "turn": 20,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 433,
+    "routingCells": 2045,
+    "fill": 0.3777439024390244
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 56573,
+    "align": 14,
+    "validate": 5
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 215,
+    "sizeY": 204,
+    "area": 43860,
+    "gadgets": {
+     "node": 16,
+     "wire": 395,
+     "turn": 37,
+     "crossover": 4,
+     "other": 0
+    },
+    "nodeCells": 1114,
+    "routingCells": 8009,
+    "fill": 0.20800273597811217
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 51625,
+    "align": 11,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 207,
+    "sizeY": 193,
+    "area": 39951,
+    "gadgets": {
+     "node": 16,
+     "wire": 357,
+     "turn": 28,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1114,
+    "routingCells": 6439,
+    "fill": 0.18905659432805186
+   }
+  },
+  {
+   "case": "cnf-3v-2c",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 1,
+    "planarize": 57449,
+    "align": 10,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 209,
+    "sizeY": 181,
+    "area": 37829,
+    "gadgets": {
+     "node": 16,
+     "wire": 334,
+     "turn": 31,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 1114,
+    "routingCells": 5962,
+    "fill": 0.18705226149250576
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 1,
+    "planarize": 86228,
+    "align": 15,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 91,
+    "sizeY": 111,
+    "area": 10101,
+    "gadgets": {
+     "node": 16,
+     "wire": 246,
+     "turn": 42,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 2973,
+    "fill": 0.3538263538263538
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 1,
+    "planarize": 96191,
+    "align": 18,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 113,
+    "sizeY": 127,
+    "area": 14351,
+    "gadgets": {
+     "node": 16,
+     "wire": 260,
+     "turn": 46,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 3749,
+    "fill": 0.30311476552156646
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 198917,
+    "align": 20,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 75,
+    "sizeY": 114,
+    "area": 8550,
+    "gadgets": {
+     "node": 16,
+     "wire": 229,
+     "turn": 38,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 2805,
+    "fill": 0.3983625730994152
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 1,
+    "planarize": 78921,
+    "align": 13,
+    "validate": 4
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 215,
+    "sizeY": 243,
+    "area": 52245,
+    "gadgets": {
+     "node": 16,
+     "wire": 487,
+     "turn": 35,
+     "crossover": 5,
+     "other": 0
+    },
+    "nodeCells": 1642,
+    "routingCells": 8993,
+    "fill": 0.2035601492965834
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 5,
+    "planarize": 108896,
+    "align": 16,
+    "validate": 5
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 240,
+    "sizeY": 236,
+    "area": 56640,
+    "gadgets": {
+     "node": 16,
+     "wire": 565,
+     "turn": 41,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1642,
+    "routingCells": 9481,
+    "fill": 0.19638064971751412
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 63711,
+    "align": 11,
+    "validate": 3
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 206,
+    "sizeY": 190,
+    "area": 39140,
+    "gadgets": {
+     "node": 16,
+     "wire": 388,
+     "turn": 29,
+     "crossover": 2,
+     "other": 0
+    },
+    "nodeCells": 1642,
+    "routingCells": 7124,
+    "fill": 0.22396525293817066
+   }
+  }
+ ]
+}
