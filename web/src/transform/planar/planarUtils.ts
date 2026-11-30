@@ -112,6 +112,8 @@ export function findReplacements(
   random: Random,
   count: number,
 ): Replacement[] {
+  const limit = Math.floor(count);
+  if (limit <= 0) return [];
   const portKey = (p: AtomicPort) => `${p.port.isInput() ? 'I' : 'O'}${p.port.portNumber}`;
   const ports0 = findPorts(nodeGrids[0], node);
   const pathers = new Map<string, DijkstrasPather>();
@@ -147,11 +149,11 @@ export function findReplacements(
           sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.add(i, j));
         }
       }
-      if (best.length === count && sum >= best[count - 1].cost) continue;
+      if (best.length === limit && sum >= best[limit - 1].cost) continue;
       let k = best.length;
       while (k > 0 && sum < best[k - 1].cost) k--;
       best.splice(k, 0, { location: loc, variant, cost: sum });
-      if (best.length > count) best.pop();
+      if (best.length > limit) best.pop();
     }
   });
   return best;

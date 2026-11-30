@@ -2,7 +2,7 @@ import type { AtomicConfiguration } from '../../types/configuration/atomicConfig
 import { CellConfiguration } from '../../types/configuration/cellConfiguration';
 import type { AtomicNode } from '../../types/configuration/nodes';
 import type { Location } from '../../types/location';
-import { IllegalStateError } from '../../utils/preconditions';
+import { checkArgument, IllegalStateError } from '../../utils/preconditions';
 import { type Random, seededRandom } from '../../utils/random';
 import { gadgetToCellConfiguration } from '../gadgetConverter';
 import { LPGadgetPlacer } from '../lpGadgetPlacer';
@@ -108,6 +108,7 @@ export class GadgetPlanarizerInstance {
 
   private replace(): void {
     const candidates = this.options.candidates ?? 4;
+    checkArgument(Number.isInteger(candidates) && candidates >= 0, () => `candidates must be a non-negative integer, got ${candidates}`);
     // keeping the best layout converges faster than the Java search, which keeps the last
     const iterations = this.options.iterations ?? (candidates > 0 ? 8 : 16);
     const incrementalBelow = this.options.incrementalBelow ?? 4;
@@ -151,15 +152,21 @@ export class GadgetPlanarizerInstance {
     if (found.length === 0) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
     let bestGrid = deleted;
     let bestArea = Infinity;
+    let firstError: unknown;
     for (const { location, variant } of found) {
       this.grid = found.length === 1 ? deleted : deleted.copy();
-      this.putNode(node, nodeGrids[variant], location);
-      const area = this.measure();
-      if (area < bestArea) {
-        bestArea = area;
-        bestGrid = this.grid;
+      try {
+        this.putNode(node, nodeGrids[variant], location);
+        const area = this.measure();
+        if (area < bestArea) {
+          bestArea = area;
+          bestGrid = this.grid;
+        }
+      } catch (err) {
+        if (firstError === undefined) firstError = err;
       }
     }
+    if (bestArea === Infinity) throw firstError;
     this.grid = bestGrid;
     return bestArea;
   }
