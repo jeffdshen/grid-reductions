@@ -50,7 +50,9 @@ async function run(req: RunRequest): Promise<void> {
     );
   }
   post({ kind: 'progress', stage: 'Aligning gadgets' });
-  const placement = time('alignment', () => pipeline.align(layout));
+  const aligned = time('alignment', () => pipeline.align(layout));
+  post({ kind: 'progress', stage: 'Compacting' });
+  const placement = time('compaction', () => pipeline.compact(aligned));
   const grid = time('placement', () => pipeline.toGrid(placement));
   const check = time('validation', () => validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic }));
   post({
