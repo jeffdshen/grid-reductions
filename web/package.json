@@ -7,7 +7,8 @@
     "build": "tsc -p . && vite build",
     "preview": "vite preview",
     "test": "vitest run",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -p .",
+    "bench": "vite build --config bench/vite.config.ts && node bench/dist/run.js"
   },
   "keywords": [],
   "author": "",
