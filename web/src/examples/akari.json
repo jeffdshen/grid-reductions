@@ -116,19 +116,19 @@
     "sizeY": 16,
     "images": {
       "x": {
-        "file": "images/black16.png"
+        "file": "images/black.svg"
       },
       ".": {
-        "file": "images/blank16.png"
+        "file": "images/blank.svg"
       },
       "1": {
-        "file": "images/one16.png"
+        "file": "images/one.svg"
       },
       "2": {
-        "file": "images/two16.png"
+        "file": "images/two.svg"
       },
       "0": {
-        "file": "images/zero16.png"
+        "file": "images/zero.svg"
       }
     }
   },
