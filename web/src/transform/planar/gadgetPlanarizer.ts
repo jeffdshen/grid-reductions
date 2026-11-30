@@ -31,7 +31,7 @@ export interface PlanarizerProgress {
 export interface PlanarizerOptions {
   /** Random source used to drop ports when re-placing nodes (Java used Math.random). */
   random?: Random;
-  /** Number of re-placement iterations (Java: 16). */
+  /** Number of re-placement iterations. Default 8, or 16 (as in Java) with candidates 0. */
   iterations?: number;
   /** Iterations (counting down) below which the incremental cost is used (Java: 4). */
   incrementalBelow?: number;
@@ -107,10 +107,11 @@ export class GadgetPlanarizerInstance {
   }
 
   private replace(): void {
-    const iterations = this.options.iterations ?? 16;
+    const candidates = this.options.candidates ?? 4;
+    // keeping the best layout converges faster than the Java search, which keeps the last
+    const iterations = this.options.iterations ?? (candidates > 0 ? 8 : 16);
     const incrementalBelow = this.options.incrementalBelow ?? 4;
     const ignoreStep = this.options.ignoreStep ?? 0.04;
-    const candidates = this.options.candidates ?? 4;
     this.expander.expandDouble(this.grid);
     const nodes = [...this.config.getNodes()];
     let best = this.grid.copy();
