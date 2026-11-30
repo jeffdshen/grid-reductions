@@ -1,15 +1,21 @@
-import { type Cell, CellType, CrossoverCell, TurnCell, WireCell } from '../../types/configuration/cells';
+import { CellType } from '../../types/configuration/cells';
 import type { CellConfiguration } from '../../types/configuration/cellConfiguration';
 import { Direction } from '../../types/direction';
 import { Side } from '../../types/side';
-import { JavaPriorityQueue } from '../../utils/javaPriorityQueue';
 import { IllegalArgumentError } from '../../utils/preconditions';
-import type { CostFunction } from './costFunction';
+import { type CostFunction, crossoverCellIndex, turnCellIndex, wireCellIndex } from './costFunction';
 
-interface QueueNode {
-  v: number;
-  dist: number;
-}
+// indexed by direction ordinal
+const DIRS = Direction.values();
+const DX = Int8Array.from(DIRS, (d) => d.x);
+const DY = Int8Array.from(DIRS, (d) => d.y);
+const OPP = Int8Array.from(DIRS, (d) => d.opposite().ordinal);
+const CW = Int8Array.from(DIRS, (d) => d.clockwise().ordinal);
+const ACW = Int8Array.from(DIRS, (d) => d.anticlockwise().ordinal);
+
+const EMPTY = 0;
+const WIRE = 1;
+const BLOCKED = 2;
 
 /**
  * Shortest wire paths from a port side through the cell grid. Graph nodes are cell sides; a path can
@@ -28,6 +34,8 @@ export class DijkstrasPather {
     private readonly start: Side,
     private readonly cost: CostFunction,
     private readonly isInput: boolean,
+    /** If given, the search stops once a path to this side is final (other sides may be unreachable). */
+    target?: Side,
   ) {
     this.sizeY = grid.sizeY;
     const n = grid.sizeX * grid.sizeY * 4;
@@ -36,64 +44,119 @@ export class DijkstrasPather {
     this.seen = new Uint8Array(n);
     if (!grid.isValid(start.location)) throw new IllegalArgumentError(`Start ${start} is outside the grid`);
     this.startKey = this.key(start);
-    this.run();
+    this.run(target !== undefined && grid.isValid(target.location) ? this.key(target.opposite()) : -1);
   }
 
   private key(s: Side): number {
     return (s.x * this.sizeY + s.y) * 4 + s.direction.ordinal;
   }
 
-  private keyXY(x: number, y: number, d: Direction): number {
-    return (x * this.sizeY + y) * 4 + d.ordinal;
-  }
-
   private side(key: number): Side {
-    const d = Direction.values()[key & 3];
     const cell = key >> 2;
-    return new Side(Math.floor(cell / this.sizeY), cell % this.sizeY, d);
+    return new Side(Math.floor(cell / this.sizeY), cell % this.sizeY, DIRS[key & 3]);
   }
 
-  private run(): void {
-    const queue = new JavaPriorityQueue<QueueNode>((a, b) => a.dist - b.dist);
-    this.dist[this.startKey] = 0;
-    queue.add({ v: this.startKey, dist: 0 });
-    while (!queue.isEmpty()) {
-      const u = queue.poll() as QueueNode;
-      if (this.seen[u.v]) continue;
-      this.seen[u.v] = 1;
-      this.forEachNeighbor(u.v, (v, w) => {
-        if (this.seen[v]) return;
-        const alt = u.dist + w;
-        if (alt < this.dist[v]) {
-          this.dist[v] = alt;
-          this.prev[v] = u.v;
-          queue.add({ v, dist: alt });
-        }
-      });
+  /**
+   * Dijkstra with a binary heap that sifts exactly like java.util.PriorityQueue (comparing distances
+   * only), so ties are broken as in the original implementation.
+   */
+  private run(targetKey: number): void {
+    const grid = this.grid;
+    const sx = grid.sizeX;
+    const sy = this.sizeY;
+    // cell kind and, for wires, the output direction ordinal
+    const kind = new Uint8Array(sx * sy);
+    const wireOut = new Uint8Array(sx * sy);
+    for (let i = 0; i < sx; i++) {
+      for (let j = 0; j < sy; j++) {
+        const c = grid.getCellXY(i, j);
+        const k = i * sy + j;
+        if (c.cellType === CellType.EMPTY) kind[k] = EMPTY;
+        else if (c.cellType === CellType.WIRE) {
+          kind[k] = WIRE;
+          wireOut[k] = c.getOutputDirection(0).ordinal;
+        } else kind[k] = BLOCKED;
+      }
     }
-  }
+    const { dist, prev, seen, cost, isInput } = this;
+    // each visited side pushes at most 3 entries
+    const cap = 3 * dist.length + 1;
+    const heapDist = new Float64Array(cap);
+    const heapV = new Int32Array(cap);
+    let size = 0;
 
-  /** Neighbors of the side u: moving through the cell on the other side of u. */
-  private forEachNeighbor(u: number, visit: (v: number, cost: number) => void): void {
-    const s = this.side(u);
-    const d = s.direction.opposite();
-    const x = s.x + s.direction.x;
-    const y = s.y + s.direction.y;
-    if (!this.grid.isValidXY(x, y)) return;
-    const c = this.grid.getCellXY(x, y);
-    const loc = s.location.add(s.direction);
-    const isInput = this.isInput;
-    if (c.cellType === CellType.WIRE) {
-      const next: Cell = new CrossoverCell(c.getOutputDirection(0), isInput ? d.opposite() : d);
-      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(next, loc));
-    } else if (c.cellType === CellType.EMPTY) {
-      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(WireCell.getWire(isInput ? d.opposite() : d), loc));
-      const cw = d.clockwise();
-      const turnCW = isInput ? new TurnCell(cw, d) : new TurnCell(d, cw);
-      visit(this.keyXY(x, y, cw), this.cost.getCost(turnCW, loc));
-      const acw = d.anticlockwise();
-      const turnACW = isInput ? new TurnCell(acw, d) : new TurnCell(d, acw);
-      visit(this.keyXY(x, y, acw), this.cost.getCost(turnACW, loc));
+    const push = (v: number, d: number) => {
+      let k = size++;
+      while (k > 0) {
+        const parent = (k - 1) >>> 1;
+        const pd = heapDist[parent];
+        if (d >= pd) break;
+        heapDist[k] = pd;
+        heapV[k] = heapV[parent];
+        k = parent;
+      }
+      heapDist[k] = d;
+      heapV[k] = v;
+    };
+    const relax = (u: number, du: number, v: number, w: number) => {
+      if (seen[v]) return;
+      const alt = du + w;
+      if (alt < dist[v]) {
+        dist[v] = alt;
+        prev[v] = u;
+        push(v, alt);
+      }
+    };
+
+    dist[this.startKey] = 0;
+    push(this.startKey, 0);
+    while (size > 0) {
+      const u = heapV[0];
+      const du = heapDist[0];
+      // poll: move the last element to the root and sift it down
+      size--;
+      if (size > 0) {
+        const xd = heapDist[size];
+        const xv = heapV[size];
+        let k = 0;
+        const half = size >>> 1;
+        while (k < half) {
+          let child = 2 * k + 1;
+          let cd = heapDist[child];
+          const right = child + 1;
+          if (right < size && cd > heapDist[right]) cd = heapDist[(child = right)];
+          if (xd <= cd) break;
+          heapDist[k] = cd;
+          heapV[k] = heapV[child];
+          k = child;
+        }
+        heapDist[k] = xd;
+        heapV[k] = xv;
+      }
+      if (seen[u]) continue;
+      seen[u] = 1;
+      if (u === targetKey) return;
+
+      // neighbors of side u: moving through the cell on the other side of u
+      const sdir = u & 3;
+      const cell = u >> 2;
+      const x = Math.floor(cell / sy) + DX[sdir];
+      const y = (cell % sy) + DY[sdir];
+      if (x < 0 || y < 0 || x >= sx || y >= sy) continue;
+      const ck = x * sy + y;
+      const base = ck * 4;
+      const kd = kind[ck];
+      const d = OPP[sdir];
+      if (kd === WIRE) {
+        const index = crossoverCellIndex(wireOut[ck], isInput ? sdir : d);
+        relax(u, du, base + sdir, cost.getRoutingCost(index, x, y));
+      } else if (kd === EMPTY) {
+        relax(u, du, base + sdir, cost.getRoutingCost(wireCellIndex(isInput ? sdir : d), x, y));
+        const cw = CW[d];
+        relax(u, du, base + cw, cost.getRoutingCost(isInput ? turnCellIndex(cw, d) : turnCellIndex(d, cw), x, y));
+        const acw = ACW[d];
+        relax(u, du, base + acw, cost.getRoutingCost(isInput ? turnCellIndex(acw, d) : turnCellIndex(d, acw), x, y));
+      }
     }
   }
 
