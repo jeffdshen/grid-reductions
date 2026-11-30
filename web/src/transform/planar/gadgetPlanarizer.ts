@@ -1,9 +1,11 @@
 import type { AtomicConfiguration } from '../../types/configuration/atomicConfiguration';
 import { CellConfiguration } from '../../types/configuration/cellConfiguration';
 import type { AtomicNode } from '../../types/configuration/nodes';
+import type { Location } from '../../types/location';
 import { IllegalStateError } from '../../utils/preconditions';
 import { type Random, seededRandom } from '../../utils/random';
 import { gadgetToCellConfiguration } from '../gadgetConverter';
+import { LPGadgetPlacer } from '../lpGadgetPlacer';
 import { BaseCost, type CostFunction, IncrementalCost } from './costFunction';
 import { DijkstrasPather } from './dijkstrasPather';
 import type { GadgetSet } from './gadgetSet';
@@ -13,6 +15,7 @@ import {
   deleteSlices,
   findPort,
   findReplacement,
+  findReplacements,
   getPlacements,
   putInputPath,
   putOutputPath,
@@ -35,13 +38,20 @@ export interface PlanarizerOptions {
   /** Probability step for ignoring ports, multiplied by the iteration index (Java: 0.04). */
   ignoreStep?: number;
   onProgress?: (p: PlanarizerProgress) => void;
+  /**
+   * Number of re-placement candidates (cheapest by estimated cost) compared by the true area of the
+   * aligned layout (LP width × height); the layout with the least area over all re-placements is kept.
+   * 0 reproduces the Java search (estimated cost only, last layout kept). Default 4.
+   */
+  candidates?: number;
 }
 
 const INITIAL_SIZE = 10;
 
 /** Lays out an atomic configuration on a grid of cells, connecting gadget ports with wires. */
 export class GadgetPlanarizerInstance {
-  private readonly grid = new CellConfiguration(INITIAL_SIZE, INITIAL_SIZE);
+  private grid = new CellConfiguration(INITIAL_SIZE, INITIAL_SIZE);
+  private readonly placer: LPGadgetPlacer;
   private readonly expander = new GridExpander();
   private incrCost = false;
   private readonly random: Random;
@@ -52,6 +62,16 @@ export class GadgetPlanarizerInstance {
     private readonly options: PlanarizerOptions = {},
   ) {
     this.random = options.random ?? seededRandom(0);
+    this.placer = new LPGadgetPlacer(gadgets);
+  }
+
+  /** True area of the final placement of the current grid. */
+  private measure(): number {
+    const c = this.grid.copy();
+    deleteSlices(c);
+    this.expander.expandLast(c);
+    const { width, height } = this.placer.measure(c);
+    return width * height;
   }
 
   getGrid(): CellConfiguration {
@@ -64,7 +84,7 @@ export class GadgetPlanarizerInstance {
   }
 
   place(): void {
-    const grid = this.grid;
+    let grid = this.grid;
     // assume nodes are in topological order
     for (const node of this.config.getNodes()) {
       // initially the default variant; re-placement then chooses among all variants
@@ -82,36 +102,82 @@ export class GadgetPlanarizerInstance {
       this.connectInputs(node);
     }
     this.replace();
+    grid = this.grid;
     this.expander.expandLast(grid);
   }
 
   private replace(): void {
-    const grid = this.grid;
     const iterations = this.options.iterations ?? 16;
     const incrementalBelow = this.options.incrementalBelow ?? 4;
     const ignoreStep = this.options.ignoreStep ?? 0.04;
-    this.expander.expandDouble(grid);
+    const candidates = this.options.candidates ?? 4;
+    this.expander.expandDouble(this.grid);
     const nodes = [...this.config.getNodes()];
+    let best = this.grid.copy();
+    let bestArea = candidates > 0 ? this.measure() : 0;
     for (let i = iterations - 1; i >= 0; i--) {
-      grid.expand(5, 5);
+      this.grid.expand(5, 5);
       if (i < incrementalBelow) this.incrCost = true;
-      this.options.onProgress?.({ step: i, cost: this.getNewCostFunction().getTotalCost(), sizeX: grid.sizeX, sizeY: grid.sizeY });
+      this.options.onProgress?.({ step: i, cost: this.getNewCostFunction().getTotalCost(), sizeX: this.grid.sizeX, sizeY: this.grid.sizeY });
       for (const node of nodes) {
-        deleteNode(grid, node);
-        const nodeGrids = this.nodeGrids(node);
-        const found = findReplacement(grid, this.config, node, nodeGrids, this.getNewCostFunction(), i * ignoreStep, this.random);
-        if (found === null) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
-        const nodeGrid = nodeGrids[found.variant];
-        const best = found.location;
-        if (!grid.isEmpty(nodeGrid.sizeX + 2, nodeGrid.sizeY + 2, best.subtract(1, 1))) {
-          throw new IllegalStateError(`CellConfiguration put at node ${best} would overwrite cells`);
+        if (candidates === 0) {
+          this.replaceNode(node, i * ignoreStep);
+          continue;
         }
-        grid.putGrid(nodeGrid, best);
-        this.connectInputs(node);
-        this.connectOutputs(node);
+        const area = this.replaceNodeMeasured(node, i * ignoreStep, candidates);
+        if (area < bestArea) {
+          bestArea = area;
+          best = this.grid.copy();
+        }
       }
-      deleteSlices(grid);
+      deleteSlices(this.grid);
     }
+    if (candidates > 0) {
+      this.grid = best;
+      deleteSlices(this.grid);
+    }
+  }
+
+  /**
+   * Re-places node at the cheapest candidates by estimated cost and keeps the one with the least true
+   * area, which is returned. The search walks on even if the area grows, to escape local minima.
+   */
+  private replaceNodeMeasured(node: AtomicNode, probIgnore: number, count: number): number {
+    deleteNode(this.grid, node);
+    const deleted = this.grid;
+    const nodeGrids = this.nodeGrids(node);
+    const found = findReplacements(deleted, this.config, node, nodeGrids, this.getNewCostFunction(), probIgnore, this.random, count);
+    if (found.length === 0) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
+    let bestGrid = deleted;
+    let bestArea = Infinity;
+    for (const { location, variant } of found) {
+      this.grid = found.length === 1 ? deleted : deleted.copy();
+      this.putNode(node, nodeGrids[variant], location);
+      const area = this.measure();
+      if (area < bestArea) {
+        bestArea = area;
+        bestGrid = this.grid;
+      }
+    }
+    this.grid = bestGrid;
+    return bestArea;
+  }
+
+  private replaceNode(node: AtomicNode, probIgnore: number): void {
+    deleteNode(this.grid, node);
+    const nodeGrids = this.nodeGrids(node);
+    const found = findReplacement(this.grid, this.config, node, nodeGrids, this.getNewCostFunction(), probIgnore, this.random);
+    if (found === null) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
+    this.putNode(node, nodeGrids[found.variant], found.location);
+  }
+
+  private putNode(node: AtomicNode, nodeGrid: CellConfiguration, loc: Location): void {
+    if (!this.grid.isEmpty(nodeGrid.sizeX + 2, nodeGrid.sizeY + 2, loc.subtract(1, 1))) {
+      throw new IllegalStateError(`CellConfiguration put at node ${loc} would overwrite cells`);
+    }
+    this.grid.putGrid(nodeGrid, loc);
+    this.connectInputs(node);
+    this.connectOutputs(node);
   }
 
   private connectInputs(node: AtomicNode): void {

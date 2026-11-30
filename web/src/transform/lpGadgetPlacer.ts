@@ -15,15 +15,19 @@ import { getGadget, getSide, getSlice, roundAndCheck } from './placer/placerUtil
 import type { GadgetSet } from './planar/gadgetSet';
 import type { Wirer } from './wiring/wirer';
 
-export interface PlacementResult {
+/** A placement of gadgets. */
+export interface GadgetPlacement {
   config: GadgetConfiguration;
-  lp: LinearProgram;
-  solution: Map<string, number>;
   /** Gadget id (in config) of each NODE/PORT cell's node, keyed by idKey(cell id). */
   nodeGadgets: Map<string, number>;
-  /** Width and height implied by the LP solution (slice spans). */
   width: number;
   height: number;
+}
+
+/** A placement aligned by the LP; width and height are implied by its solution (slice spans). */
+export interface PlacementResult extends GadgetPlacement {
+  lp: LinearProgram;
+  solution: Map<string, number>;
 }
 
 /**
@@ -303,6 +307,14 @@ export class LPGadgetPlacer {
     const nodeGadgets = new Map<string, number>();
     this.forEachRun(cellConfig, (start, end) => this.placeGadget(cellConfig, config, sol, start, end, nodeGadgets));
     return { config, nodeGadgets };
+  }
+
+  /** Width and height of the placement of cellConfig, without placing gadgets. */
+  measure(cellConfig: CellConfiguration): { width: number; height: number } {
+    const solution = this.solver.solve(this.buildLP(cellConfig));
+    const width = (solution.get(getSlice(cellConfig.sizeX).x) ?? 0) - (solution.get(getSlice(0).x) ?? 0);
+    const height = (solution.get(getSlice(cellConfig.sizeY).y) ?? 0) - (solution.get(getSlice(0).y) ?? 0);
+    return { width, height };
   }
 
   place(cellConfig: CellConfiguration): PlacementResult {

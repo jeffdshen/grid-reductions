@@ -9,7 +9,8 @@ import { validatePlacement } from '../../src/verify/placementValidator';
 import { readTestGadget } from '../helpers/resources';
 
 describe('GadgetPlanarizer', () => {
-  it('lays out a formula that places validly', () => {
+  // candidates 0 is the Java search; otherwise candidates are compared by true area
+  it.each([0, 4])('lays out a formula that places validly (candidates %i)', (candidates) => {
     const atomic = new ConfigurationResolver([], new Set(['AND', 'OR', 'VARIABLE', 'SPLIT', 'END'])).process(
       parseSAT('((x && y) || x) && x'),
     );
@@ -24,7 +25,7 @@ describe('GadgetPlanarizer', () => {
       ['and', 'or', 'variable', 'split', 'end'].map(gadget),
     );
 
-    const layout = new GadgetPlanarizer(gadgets, { random: seededRandom(4) }).process(atomic);
+    const layout = new GadgetPlanarizer(gadgets, { random: seededRandom(4), candidates }).process(atomic);
     const placement = new LPGadgetPlacer(gadgets).place(layout);
     const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic });
     expect(check.errors).toEqual([]);
