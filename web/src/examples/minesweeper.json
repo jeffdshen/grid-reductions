@@ -1,6 +1,7 @@
 {
   "name": "Minesweeper",
   "base": "MineSweeper",
+  "playable": "minesweeper",
   "formula": "(x || y) && (z || !x)",
   "gadgets": [
     {
