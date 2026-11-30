@@ -6,7 +6,8 @@
     {
       "input": {
         "file": "gadgets/and.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
@@ -24,27 +25,32 @@
     {
       "input": {
         "file": "gadgets/end.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
         "file": "gadgets/not.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
         "file": "gadgets/or.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
         "file": "gadgets/split.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
         "file": "gadgets/terminator.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {
@@ -56,7 +62,8 @@
     {
       "input": {
         "file": "gadgets/variable.txt"
-      }
+      },
+      "symmetries": "rotation"
     },
     {
       "input": {

@@ -23,7 +23,7 @@ A node gadget name (e.g. `AND`) can have several **variants**, and the planarize
 - The planarizer first places each node with its default (first) variant. While re-placing nodes, it picks the cheapest variant and location.
 - Layout files record the variant on the node line: `NODE <macro> <name> <id...> [variant]`. Layouts without one, such as the Java ones, use the default variant.
 
-The "Node gadgets" selector in the page overrides `symmetries` for all node gadgets.
+The example specs allow rotations of node gadgets. The "Node gadgets" selector in the page overrides `symmetries` for all node gadgets.
 
 Example specs are in `src/examples/*.json`. They load assets from the repository's `examples/` directory, which serves as Vite's public directory.
 
