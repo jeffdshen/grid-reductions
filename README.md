@@ -4,6 +4,14 @@ A framework for generating and visualizing NP-hardness reductions from Boolean f
 
 **Live demo:** <https://jeffdshen.github.io/grid-reductions/>
 
+<p align="center">
+  <a href="https://jeffdshen.github.io/grid-reductions/">
+    <img src="docs/akari-hero.svg" alt="Akari reduction of !x || ((x &amp;&amp; y) || z)" width="640" />
+  </a>
+  <br />
+  <sub>Akari reduction of <code>!x || ((x &amp;&amp; y) || z)</code> (37×27 grid, 24 gadgets)</sub>
+</p>
+
 ## Thesis & Original Codebase
 
 This project was originally developed for the MIT M.Eng. thesis:
