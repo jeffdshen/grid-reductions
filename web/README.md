@@ -23,5 +23,5 @@ npm run typecheck
 npm run build      # static site in dist/
 ```
 
-CI (`.github/workflows/web.yml`) runs the tests and the build on every push. Deployment to GitHub Pages
-only runs when the workflow is triggered manually, and it requires the Pages source to be set to "GitHub Actions".
+CI (`.github/workflows/web.yml`) runs the tests and the build on every push and deploys pushes to `web-port`
+(or manual runs) to GitHub Pages. Deploying requires the Pages source to be set to "GitHub Actions".

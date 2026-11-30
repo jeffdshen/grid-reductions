@@ -37,10 +37,10 @@ jobs:
         with:
           path: web/dist
 
-  # Manual only: the repository's Pages source is currently the gh-pages branch. To deploy, switch
-  # Settings > Pages > Source to "GitHub Actions" (this replaces the gh-pages site) and run this workflow.
+  # Requires Settings > Pages > Source = "GitHub Actions". Deploys from web-port until it is merged;
+  # then change the branch below to master.
   deploy:
-    if: github.event_name == 'workflow_dispatch'
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/web-port')
     needs: build
     runs-on: ubuntu-latest
     environment:
