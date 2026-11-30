@@ -57,6 +57,9 @@ button {
   image-rendering: pixelated;
   display: block;
 }
+#canvas.vector {
+  image-rendering: auto;
+}
 pre {
   font-size: 0.7rem;
   overflow: auto;
