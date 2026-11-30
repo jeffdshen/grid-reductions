@@ -5,6 +5,7 @@ import { parseStringGrid } from '../parser/stringGridParser';
 import { type GadgetSpec, type ReductionSpec, withNodeSymmetries } from '../reduction/spec';
 import type { Grid } from '../types/grid';
 import type { RunRequest, WorkerMessage } from './protocol';
+import { PuzzlePlayer } from './puzzlePlayer';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -21,6 +22,19 @@ const status = $<HTMLElement>('status');
 const output = $<HTMLElement>('output');
 const canvas = $<HTMLCanvasElement>('canvas');
 const zoom = $<HTMLInputElement>('zoom');
+
+const player = new PuzzlePlayer({
+  canvas,
+  canvasWrap: $('canvasWrap'),
+  toggleButton: $<HTMLButtonElement>('playToggle'),
+  playBar: $('playBar'),
+  undoButton: $<HTMLButtonElement>('playUndo'),
+  resetButton: $<HTMLButtonElement>('playReset'),
+  highlightSatisfied: $<HTMLInputElement>('playHighlight'),
+  nextErrorButton: $<HTMLButtonElement>('playNextError'),
+  statusEl: $('playStatus'),
+  helpEl: $('playHelp'),
+});
 
 const MAX_CANVAS_DIM = 8192;
 
@@ -95,6 +109,7 @@ async function render(spec: ReductionSpec, grid: Grid<string>): Promise<void> {
   if (images === undefined) {
     canvas.width = canvas.height = 0;
     logicalSize = { width: 0, height: 0 };
+    player.clear();
     return;
   }
   const map = new Map<string, HTMLImageElement>();
@@ -117,6 +132,7 @@ async function render(spec: ReductionSpec, grid: Grid<string>): Promise<void> {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
   processor.process(grid, ctx);
   applyZoom();
+  player.load(spec, grid, map, images.sizeX, images.sizeY, scale);
 }
 
 function applyZoom(): void {

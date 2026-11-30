@@ -44,9 +44,40 @@ button {
 }
 .toolbar {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.75rem;
   align-items: center;
   margin-bottom: 0.5rem;
+}
+.playbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  align-items: center;
+  padding: 0.45rem 0.65rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid #8884;
+  border-radius: 4px;
+  font-size: 0.85rem;
+}
+.playbar label.inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.play-status {
+  font-weight: 600;
+}
+.play-status.conflict {
+  color: #dc2626;
+}
+.play-status.solved {
+  color: #16a34a;
+}
+.play-help {
+  margin-left: auto;
+  opacity: 0.75;
+  font-size: 0.8rem;
 }
 #canvasWrap {
   overflow: auto;
@@ -59,6 +90,10 @@ button {
 }
 #canvas.vector {
   image-rendering: auto;
+}
+#canvas.playable {
+  cursor: pointer;
+  user-select: none;
 }
 pre {
   font-size: 0.7rem;

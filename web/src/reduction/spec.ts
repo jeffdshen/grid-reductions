@@ -39,6 +39,8 @@ export interface ImagesSpec {
   images: Record<string, InputSpec>;
 }
 
+export type PlayableGame = 'minesweeper';
+
 export interface ReductionSpec {
   name: string;
   /** Directory (relative to the examples root) that file inputs are resolved against. */
@@ -50,6 +52,8 @@ export interface ReductionSpec {
   images?: ImagesSpec;
   /** Precomputed layouts (cell configuration files) that can be aligned instead of planarizing. */
   layouts?: string[];
+  /** Optional interactive puzzle mode supported by the web viewer. */
+  playable?: PlayableGame;
 }
 
 /** Returns a copy of spec whose node (untyped) gadgets use the given symmetries. */
