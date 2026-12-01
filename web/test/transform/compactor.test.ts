@@ -3,13 +3,14 @@ import { parseGadget } from '../../src/parser/gadgetParser';
 import { ReductionPipeline } from '../../src/reduction/pipeline';
 import { GadgetCompactor } from '../../src/transform/compactor';
 import { getRotations, getSymmetries } from '../../src/transform/gadgetUtils';
-import { LPGadgetPlacer } from '../../src/transform/lpGadgetPlacer';
+import { type GadgetPlacement, LPGadgetPlacer } from '../../src/transform/lpGadgetPlacer';
 import { GadgetSet } from '../../src/transform/planar/gadgetSet';
 import { CellConfiguration } from '../../src/types/configuration/cellConfiguration';
 import { CellType, CrossoverCell, PortCell, TurnCell, WireCell } from '../../src/types/configuration/cells';
 import { GadgetConfiguration } from '../../src/types/configuration/gadgetConfiguration';
 import { Direction } from '../../src/types/direction';
 import { Location } from '../../src/types/location';
+import { type Random, seededRandom } from '../../src/utils/random';
 import { placementStats } from '../../src/verify/placementStats';
 import { checkPlacement, validatePlacement } from '../../src/verify/placementValidator';
 import { getSpec, loadExample, readExample } from '../helpers/examples';
@@ -29,6 +30,29 @@ function wireGadget(len: number, thick: number): ReturnType<typeof parseGadget> 
   }
   rows.push(Array(len + 2).fill('_').join(' '));
   return parseGadget(`WIRE\n${len} ${h}\n${rows.join('\n')}\n`, `w-${len}x${h}`);
+}
+
+function gcd(a: number, b: number): number {
+  return b === 0 ? a : gcd(b, a % b);
+}
+
+/** 2-4 straight wires of random length, thickness and (often off-centre) port row, lengths coprime. */
+function randomWires(random: Random): ReturnType<typeof parseGadget>[] {
+  const int = (lo: number, hi: number) => lo + Math.floor(random() * (hi - lo + 1));
+  for (;;) {
+    const wires = Array.from({ length: int(2, 4) }, (_, i) => {
+      const len = int(1, 8);
+      const h = int(1, 7);
+      const row = int(0, h - 1);
+      const rows = [Array(len + 2).fill('_').join(' ')];
+      for (let y = 0; y < h; y++) {
+        rows.push([y === row ? 'I_0' : '_', ...Array(len).fill('w'), y === row ? 'O_0' : '_'].join(' '));
+      }
+      rows.push(Array(len + 2).fill('_').join(' '));
+      return parseGadget(`WIRE\n${len} ${h}\n${rows.join('\n')}\n`, `w${i}-${len}x${h}r${row}`);
+    });
+    if (wires.map((w) => w.sizeX).reduce(gcd) === 1) return wires;
+  }
 }
 
 function addNotLoop(grid: CellConfiguration, x0: number, y0: number, x1: number, y1: number, id: number): void {
@@ -201,5 +225,43 @@ describe('GadgetCompactor', () => {
     const stats = placementStats(compacted.config, compacted.nodeGadgets);
     expect([stats.sizeX, stats.sizeY]).toEqual([compacted.width, compacted.height]);
     expect(compacted.width * compacted.height).toBeLessThan(7 * 4);
+  });
+
+  // any placement the alignment produces, for any wire set, must compact to a valid, no larger placement
+  it('compacts placements with random wire sets validly', () => {
+    const varG = parseGadget('VAR\n3 3\n_ _ _ _ _\n_ v v v _\n_ v v v O_0\n_ v v v _\n_ _ _ _ _\n', 'var');
+    const endG = parseGadget('END\n3 3\n_ _ _ _ _\n_ e e e _\nI_0 e e e _\n_ e e e _\n_ _ _ _ _\n', 'end');
+    let compactedCount = 0;
+    for (let seed = 0; seed < 100; seed++) {
+      const random = seededRandom(seed);
+      const wires = randomWires(random).flatMap(random() < 0.5 ? getSymmetries : getRotations);
+      const gadgets = new GadgetSet(
+        wires,
+        getSymmetries(testGadget('turn')),
+        getRotations(testGadget('crossover')),
+        testGadget('empty'),
+        [testGadget('bigand'), testGadget('not'), varG, endG],
+      );
+      for (const [name, layout] of [
+        ['crossingLoops', crossingLoops()],
+        ['bigAndLayout', bigAndLayout()],
+      ] as const) {
+        let aligned: GadgetPlacement;
+        try {
+          aligned = new LPGadgetPlacer(gadgets).place(layout);
+        } catch {
+          // the alignment itself does not support every wire set; only compaction is tested here
+          continue;
+        }
+        const where = `seed ${seed}, ${name}`;
+        const compacted = new GadgetCompactor(gadgets).compact(aligned);
+        expect(validatePlacement(compacted.config, compacted.nodeGadgets, { layout }).errors, where).toEqual([]);
+        expect(compacted.width * compacted.height, where).toBeLessThanOrEqual(aligned.width * aligned.height);
+        const stats = placementStats(compacted.config, compacted.nodeGadgets);
+        expect([stats.sizeX, stats.sizeY], where).toEqual([compacted.width, compacted.height]);
+        compactedCount++;
+      }
+    }
+    expect(compactedCount).toBeGreaterThan(100);
   });
 });

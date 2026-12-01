@@ -467,18 +467,6 @@ export class GadgetCompactor {
       if (pos[i] !== rigids[i].pos[axis]) moved = true;
       rigids[i].pos[axis] = pos[i];
     }
-    // if a minLength=0 run shrank to length 0, lock it adjacent so it never emits an inverted box
-    for (const run of runs) {
-      if (run.adjacent || run.specIndex < 0) continue;
-      if ((run.dir.isX() ? 0 : 1) !== axis) continue;
-      const outP = rigids[run.from].pos[axis] + (axis === 0 ? run.out.x : run.out.y);
-      const inP = rigids[run.to].pos[axis] + (axis === 0 ? run.in.x : run.in.y);
-      if (Math.abs(inP - outP) - 1 === 0) {
-        run.adjacent = true;
-        run.specIndex = -1;
-        run.pieces = [];
-      }
-    }
     return moved;
   }
 
