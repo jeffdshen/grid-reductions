@@ -17,6 +17,7 @@ function search(list: readonly number[], num: number): number {
 class FrobeniusWirerHelper {
   constructor(
     private readonly wires: Map<number, Gadget>,
+    private readonly byWidth: readonly Gadget[],
     private readonly widths: readonly number[],
     readonly minWidth: number,
     private readonly solvers: Map<number, FrobeniusSolver>,
@@ -26,6 +27,11 @@ class FrobeniusWirerHelper {
     const solver = this.solvers.get(search(this.widths, width));
     if (solver === undefined) throw new Error(`No wires available with thickness at most ${width}`);
     return solver;
+  }
+
+  usedWires(width: number): readonly Gadget[] {
+    this.getSolver(width);
+    return this.byWidth.slice(0, search(this.widths, width));
   }
 
   wire(input: Side, length: number, width: number): GadgetConfiguration {
@@ -69,7 +75,7 @@ class FrobeniusWirerHelper {
       solvers.set(i, new FrobeniusSolver(lengths.slice(0, i)));
       while (i + 1 < widths.length && widths[i + 1] === widths[i]) i++;
     }
-    return new FrobeniusWirerHelper(wires, widths, minWidth, solvers);
+    return new FrobeniusWirerHelper(wires, byWidth, widths, minWidth, solvers);
   }
 
   /** The thickness at which the running gcd of wire lengths (sorted by thickness) reaches 1, or -1. */
@@ -123,5 +129,10 @@ export class FrobeniusWirer implements Wirer {
 
   minLength(dir: Direction, thickness: number): number {
     return this.helper(dir).minLength(thickness);
+  }
+
+  /** The wire gadgets this wirer can emit in `dir` at `thickness`. */
+  usedWires(dir: Direction, thickness: number): readonly Gadget[] {
+    return this.helper(dir).usedWires(thickness);
   }
 }

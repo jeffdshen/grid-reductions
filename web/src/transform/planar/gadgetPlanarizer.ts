@@ -2,7 +2,7 @@ import type { AtomicConfiguration } from '../../types/configuration/atomicConfig
 import { CellConfiguration } from '../../types/configuration/cellConfiguration';
 import type { AtomicNode } from '../../types/configuration/nodes';
 import type { Location } from '../../types/location';
-import { IllegalStateError } from '../../utils/preconditions';
+import { checkArgument, IllegalStateError } from '../../utils/preconditions';
 import { type Random, seededRandom } from '../../utils/random';
 import { gadgetToCellConfiguration } from '../gadgetConverter';
 import { LPGadgetPlacer } from '../lpGadgetPlacer';
@@ -48,6 +48,16 @@ export interface PlanarizerOptions {
 
 const INITIAL_SIZE = 10;
 
+/** Rejects settings that are not whole numbers ≥ 0 (or, for ignoreStep, finite numbers ≥ 0). */
+export function validatePlanarizerOptions(options: PlanarizerOptions): void {
+  for (const key of ['iterations', 'incrementalBelow', 'candidates'] as const) {
+    const v = options[key];
+    checkArgument(v === undefined || (Number.isInteger(v) && v >= 0), () => `${key} must be a whole number ≥ 0, got ${v}`);
+  }
+  const step = options.ignoreStep;
+  checkArgument(step === undefined || (Number.isFinite(step) && step >= 0), () => `ignoreStep must be a finite number ≥ 0, got ${step}`);
+}
+
 /** Lays out an atomic configuration on a grid of cells, connecting gadget ports with wires. */
 export class GadgetPlanarizerInstance {
   private grid = new CellConfiguration(INITIAL_SIZE, INITIAL_SIZE);
@@ -61,6 +71,7 @@ export class GadgetPlanarizerInstance {
     private readonly gadgets: GadgetSet,
     private readonly options: PlanarizerOptions = {},
   ) {
+    validatePlanarizerOptions(options);
     this.random = options.random ?? seededRandom(0);
     this.placer = new LPGadgetPlacer(gadgets);
   }

@@ -44,7 +44,8 @@ export class DijkstrasPather {
     this.seen = new Uint8Array(n);
     if (!grid.isValid(start.location)) throw new IllegalArgumentError(`Start ${start} is outside the grid`);
     this.startKey = this.key(start);
-    this.run(target !== undefined && grid.isValid(target.location) ? this.key(target.opposite()) : -1);
+    const targetOpp = target?.opposite();
+    this.run(targetOpp !== undefined && grid.isValid(targetOpp.location) ? this.key(targetOpp) : -1);
   }
 
   private key(s: Side): number {

@@ -6,7 +6,7 @@ import { Direction } from '../../types/direction';
 import { Location } from '../../types/location';
 import { Side } from '../../types/side';
 import type { Random } from '../../utils/random';
-import { checkState, IllegalArgumentError } from '../../utils/preconditions';
+import { checkArgument, checkState, IllegalArgumentError } from '../../utils/preconditions';
 import type { CostFunction } from './costFunction';
 import { DijkstrasPather } from './dijkstrasPather';
 
@@ -112,6 +112,7 @@ export function findReplacements(
   random: Random,
   count: number,
 ): Replacement[] {
+  checkArgument(Number.isInteger(count) && count >= 1, () => `count must be a whole number ≥ 1, got ${count}`);
   const portKey = (p: AtomicPort) => `${p.port.isInput() ? 'I' : 'O'}${p.port.portNumber}`;
   const ports0 = findPorts(nodeGrids[0], node);
   const pathers = new Map<string, DijkstrasPather>();
