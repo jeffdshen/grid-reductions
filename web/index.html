@@ -18,8 +18,8 @@
       <form id="controls">
         <label>Game <select id="example"></select></label>
         <label class="wide">Formula <input id="formula" type="text" spellcheck="false" title="Operators (tightest first): ! / not; == / xnor, != / xor; &amp;&amp; / and, !&amp; / nand; || / or, !| / nor. Constants: true, false." /></label>
-        <label>Seed <input id="seed" type="number" value="1" min="0" /></label>
-        <label>Iterations <input id="iterations" type="number" value="8" min="0" max="64" /></label>
+        <label>Seed <input id="seed" type="number" value="1" min="0" step="1" required /></label>
+        <label>Iterations <input id="iterations" type="number" value="8" min="0" max="64" step="1" required /></label>
         <label>
           Node gadgets
           <select id="symmetries" title="Which orientations of the node gadgets the planarizer may use">

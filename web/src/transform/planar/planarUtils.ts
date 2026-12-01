@@ -6,7 +6,7 @@ import { Direction } from '../../types/direction';
 import { Location } from '../../types/location';
 import { Side } from '../../types/side';
 import type { Random } from '../../utils/random';
-import { checkState, IllegalArgumentError } from '../../utils/preconditions';
+import { checkArgument, checkState, IllegalArgumentError } from '../../utils/preconditions';
 import type { CostFunction } from './costFunction';
 import { DijkstrasPather } from './dijkstrasPather';
 
@@ -112,8 +112,7 @@ export function findReplacements(
   random: Random,
   count: number,
 ): Replacement[] {
-  const limit = Math.floor(count);
-  if (limit <= 0) return [];
+  checkArgument(Number.isInteger(count) && count >= 1, () => `count must be a whole number ≥ 1, got ${count}`);
   const portKey = (p: AtomicPort) => `${p.port.isInput() ? 'I' : 'O'}${p.port.portNumber}`;
   const ports0 = findPorts(nodeGrids[0], node);
   const pathers = new Map<string, DijkstrasPather>();
@@ -149,11 +148,11 @@ export function findReplacements(
           sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.add(i, j));
         }
       }
-      if (best.length === limit && sum >= best[limit - 1].cost) continue;
+      if (best.length === count && sum >= best[count - 1].cost) continue;
       let k = best.length;
       while (k > 0 && sum < best[k - 1].cost) k--;
       best.splice(k, 0, { location: loc, variant, cost: sum });
-      if (best.length > limit) best.pop();
+      if (best.length > count) best.pop();
     }
   });
   return best;

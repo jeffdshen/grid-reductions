@@ -44,7 +44,7 @@ describe('DijkstrasPather', () => {
 });
 
 describe('findReplacements', () => {
-  it('returns empty array when count is 0 or negative', () => {
+  it('rejects a count that is not a whole number ≥ 1', () => {
     const g = (name: string) => readTestGadget(`types/gadget/circuit/${name}.txt`);
     const gadgets = new GadgetSet(
       [g('wire_2'), g('wire_3')].flatMap(getSymmetries),
@@ -57,7 +57,8 @@ describe('findReplacements', () => {
     const node = [...config.getNodes()][0];
     const grid = new CellConfiguration(5, 5);
     const nodeGrid = new CellConfiguration(1, 1);
-    expect(findReplacements(grid, config, node, [nodeGrid], new BaseCost(grid, gadgets), 0, seededRandom(0), 0)).toEqual([]);
-    expect(findReplacements(grid, config, node, [nodeGrid], new BaseCost(grid, gadgets), 0, seededRandom(0), -2)).toEqual([]);
+    for (const count of [0, -2, 1.5]) {
+      expect(() => findReplacements(grid, config, node, [nodeGrid], new BaseCost(grid, gadgets), 0, seededRandom(0), count)).toThrow(/count/);
+    }
   });
 });

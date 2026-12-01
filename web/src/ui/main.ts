@@ -152,6 +152,12 @@ async function buildSvg(spec: ReductionSpec, grid: Grid<string>): Promise<string
   return new SvgPostProcessor(map, images.sizeX, images.sizeY).process(grid);
 }
 
+/** The input's value as a whole number; throws with the browser's message if the input is invalid. */
+function wholeNumber(input: HTMLInputElement, label: string): number {
+  if (!input.checkValidity()) throw new Error(`${label}: ${input.validationMessage}`);
+  return Number(input.value);
+}
+
 function download(name: string, blob: Blob): void {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -178,8 +184,8 @@ async function run(): Promise<void> {
         : withNodeSymmetries(spec, symmetries === 'none' ? undefined : (symmetries as GadgetSpec['symmetries'])),
     baseUrl: specBaseUrl(spec),
     formula: formulaInput.value,
-    seed: Number(seedInput.value),
-    iterations: Number(iterationsInput.value),
+    seed: wholeNumber(seedInput, 'Seed'),
+    iterations: wholeNumber(iterationsInput, 'Iterations'),
     layout,
   };
 

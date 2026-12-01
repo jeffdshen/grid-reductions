@@ -48,6 +48,16 @@ export interface PlanarizerOptions {
 
 const INITIAL_SIZE = 10;
 
+/** Rejects settings that are not whole numbers ≥ 0 (or, for ignoreStep, finite numbers ≥ 0). */
+export function validatePlanarizerOptions(options: PlanarizerOptions): void {
+  for (const key of ['iterations', 'incrementalBelow', 'candidates'] as const) {
+    const v = options[key];
+    checkArgument(v === undefined || (Number.isInteger(v) && v >= 0), () => `${key} must be a whole number ≥ 0, got ${v}`);
+  }
+  const step = options.ignoreStep;
+  checkArgument(step === undefined || (Number.isFinite(step) && step >= 0), () => `ignoreStep must be a finite number ≥ 0, got ${step}`);
+}
+
 /** Lays out an atomic configuration on a grid of cells, connecting gadget ports with wires. */
 export class GadgetPlanarizerInstance {
   private grid = new CellConfiguration(INITIAL_SIZE, INITIAL_SIZE);
@@ -61,6 +71,7 @@ export class GadgetPlanarizerInstance {
     private readonly gadgets: GadgetSet,
     private readonly options: PlanarizerOptions = {},
   ) {
+    validatePlanarizerOptions(options);
     this.random = options.random ?? seededRandom(0);
     this.placer = new LPGadgetPlacer(gadgets);
   }
@@ -108,7 +119,6 @@ export class GadgetPlanarizerInstance {
 
   private replace(): void {
     const candidates = this.options.candidates ?? 4;
-    checkArgument(Number.isInteger(candidates) && candidates >= 0, () => `candidates must be a non-negative integer, got ${candidates}`);
     // keeping the best layout converges faster than the Java search, which keeps the last
     const iterations = this.options.iterations ?? (candidates > 0 ? 8 : 16);
     const incrementalBelow = this.options.incrementalBelow ?? 4;
@@ -152,21 +162,15 @@ export class GadgetPlanarizerInstance {
     if (found.length === 0) throw new IllegalStateError(`Couldn't find location to re-place node ${node}`);
     let bestGrid = deleted;
     let bestArea = Infinity;
-    let firstError: unknown;
     for (const { location, variant } of found) {
       this.grid = found.length === 1 ? deleted : deleted.copy();
-      try {
-        this.putNode(node, nodeGrids[variant], location);
-        const area = this.measure();
-        if (area < bestArea) {
-          bestArea = area;
-          bestGrid = this.grid;
-        }
-      } catch (err) {
-        if (firstError === undefined) firstError = err;
+      this.putNode(node, nodeGrids[variant], location);
+      const area = this.measure();
+      if (area < bestArea) {
+        bestArea = area;
+        bestGrid = this.grid;
       }
     }
-    if (bestArea === Infinity) throw firstError;
     this.grid = bestGrid;
     return bestArea;
   }
