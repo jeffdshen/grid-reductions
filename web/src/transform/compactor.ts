@@ -7,12 +7,25 @@ import { checkState } from '../utils/preconditions';
 import { wireThickness } from './gadgetUtils';
 import type { GadgetPlacement } from './lpGadgetPlacer';
 import type { GadgetSet } from './planar/gadgetSet';
+import { FrobeniusWirer } from './wiring/frobeniusWirer';
 
 /** A gadget that keeps its shape: a node, turn or crossover (anything but a wire piece). */
 interface Rigid {
   id: number;
   gadget: Gadget;
   pos: [number, number];
+}
+
+interface WireSpec {
+  thick: number;
+  minLength: number;
+  band: [number, number];
+}
+
+interface WirePiece {
+  gadget: Gadget;
+  /** Offset of this piece relative to the start rigid gadget `from`. */
+  rel: [number, number];
 }
 
 /**
@@ -29,12 +42,41 @@ interface Run {
   dir: Direction;
   /** Whether the ports are adjacent (no wire between them); they stay adjacent. */
   adjacent: boolean;
+  /** Initial length (cells strictly between ports) in the input placement. */
+  initialLength: number;
+  /** Actual [below, above] band occupied by `pieces` in the input placement. */
+  actualBand: [number, number];
+  /** Exact wire pieces from the input placement (reused if `specIndex === -1`). */
+  pieces: WirePiece[];
+  /** Feasible flexible wire specs for this run in priority order. */
+  candidates: WireSpec[];
+  /** Index into `candidates` currently active, or -1 if kept fixed to `pieces`. */
+  specIndex: number;
 }
 
 /** An axis-aligned box of cells whose lower and upper bounds along each axis are offsets from rigid gadgets. */
 interface Box {
   // per axis (0 = x, 1 = y): [low var, low offset, high var, high offset], bounds inclusive
   bounds: [[number, number, number, number], [number, number, number, number]];
+}
+
+type Rect = [number, number, number, number];
+
+function rectsOverlap(a: Rect, b: Rect): boolean {
+  return !(a[1] < b[0] || b[1] < a[0] || a[3] < b[2] || b[3] < a[2]);
+}
+
+function wireBand(wires: readonly Gadget[], dir: Direction): [number, number] {
+  let lo = 0;
+  let hi = 0;
+  for (const g of wires) {
+    const input = g.getInput(0).location;
+    const perp = dir.isX() ? input.y : input.x;
+    const size = dir.isX() ? g.sizeY : g.sizeX;
+    lo = Math.max(lo, perp);
+    hi = Math.max(hi, size - 1 - perp);
+  }
+  return [lo, hi];
 }
 
 /**
@@ -46,8 +88,8 @@ interface Box {
  */
 export class GadgetCompactor {
   private readonly wireGadgets = new Set<Gadget>();
-  /** Per flow direction ordinal: thickness used for wires, minimum length, and band [below, above] the port line. */
-  private readonly wireSpec: ({ thick: number; minLength: number; band: [number, number] } | undefined)[] = [];
+  /** Per flow direction ordinal: candidate wire specs in priority order (default thickness first). */
+  private readonly wireSpecs: (WireSpec[] | undefined)[] = [];
 
   constructor(
     private readonly gadgets: GadgetSet,
@@ -56,38 +98,61 @@ export class GadgetCompactor {
     for (const [, list] of gadgets.wires) for (const g of list) this.wireGadgets.add(g);
     for (const d of Direction.values()) {
       if (!gadgets.wirer.canWire(d)) continue;
-      // same thickness as the alignment, so that every wire it placed can be rebuilt
-      const thick = gadgets.wirer.minThickness(d) * 2;
-      const minLength = gadgets.wirer.minLength(d, thick);
-      let lo = 0;
-      let hi = 0;
+      const minT = gadgets.wirer.minThickness(d);
+      const defaultT = minT * 2;
+      const thicknesses = new Set<number>([defaultT, minT]);
       for (const g of gadgets.wires.get(d) ?? []) {
-        if (wireThickness(g) > thick) continue;
-        const input = g.getInput(0).location;
-        const perp = d.isX() ? input.y : input.x;
-        const size = d.isX() ? g.sizeY : g.sizeX;
-        lo = Math.max(lo, perp);
-        hi = Math.max(hi, size - 1 - perp);
+        const t = wireThickness(g);
+        if (t >= minT) thicknesses.add(t);
       }
-      this.wireSpec[d.ordinal] = { thick, minLength, band: [lo, hi] };
+      const makeSpec = (thick: number): WireSpec => {
+        const minLength = gadgets.wirer.minLength(d, thick);
+        const used =
+          gadgets.wirer instanceof FrobeniusWirer
+            ? gadgets.wirer.usedWires(d, thick)
+            : (gadgets.wires.get(d) ?? []).filter((g) => wireThickness(g) <= thick);
+        return { thick, minLength, band: wireBand(used, d) };
+      };
+      const all = [...thicknesses].map(makeSpec);
+      all.sort((a, b) => {
+        if (a.thick === defaultT) return -1;
+        if (b.thick === defaultT) return 1;
+        return a.band[0] + a.band[1] - (b.band[0] + b.band[1]) || a.minLength - b.minLength || a.thick - b.thick;
+      });
+      const seen = new Set<string>();
+      const specs: WireSpec[] = [];
+      for (const s of all) {
+        const key = `${s.minLength},${s.band[0]},${s.band[1]}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        specs.push(s);
+      }
+      this.wireSpecs[d.ordinal] = specs;
     }
   }
 
   compact(placement: GadgetPlacement): GadgetPlacement {
-    const { rigids, runs } = this.decompose(placement.config);
+    const { rigids, runs } = this.decompose(placement);
+    this.resolveInitialOverlaps(rigids, runs);
+    let anyMoved = false;
     // positions never increase, so neither does the size
     for (let pass = 0; pass < this.maxPasses; pass++) {
       const movedX = this.compactAxis(rigids, runs, 0);
       const movedY = this.compactAxis(rigids, runs, 1);
-      if (!movedX && !movedY) break;
+      if (movedX || movedY) anyMoved = true;
+      else break;
     }
-    const [w, h] = this.extent(rigids, runs);
-    if (w * h >= placement.width * placement.height) return placement;
-    return this.rebuild(placement, rigids, runs);
+    if (!anyMoved) return placement;
+    const rebuilt = this.rebuild(placement, rigids, runs);
+    if (rebuilt.width * rebuilt.height >= placement.width * placement.height) return placement;
+    return rebuilt;
   }
 
   /** Splits the placement into rigid gadgets and the wire runs between their ports. */
-  private decompose(config: GadgetConfiguration): { rigids: Rigid[]; runs: Run[] } {
+  private decompose(placement: GadgetPlacement): { rigids: Rigid[]; runs: Run[] } {
+    const config = placement.config;
+    const nodeIds = new Set(placement.nodeGadgets.values());
+    const isWire = (id: number, g: Gadget) => this.wireGadgets.has(g) && !nodeIds.has(id);
     const occupant = new Map<string, number>();
     const all = new Map<number, { gadget: Gadget; offset: Location }>();
     for (const { id, gadget, offset } of config.getPlacements()) {
@@ -99,7 +164,7 @@ export class GadgetCompactor {
     const rigids: Rigid[] = [];
     const index = new Map<number, number>();
     for (const [id, { gadget, offset }] of all) {
-      if (this.wireGadgets.has(gadget)) continue;
+      if (isWire(id, gadget)) continue;
       index.set(id, rigids.length);
       rigids.push({ id, gadget, pos: [offset.x, offset.y] });
     }
@@ -108,6 +173,7 @@ export class GadgetCompactor {
       for (const out of r.gadget.getOutputs()) {
         // follow wire pieces from the output port until the next rigid gadget
         let side = out.add(r.pos[0], r.pos[1]);
+        const pieces: WirePiece[] = [];
         for (let steps = 0; ; steps++) {
           checkState(steps <= all.size, 'Wire loop in placement');
           const next = side.opposite();
@@ -116,19 +182,135 @@ export class GadgetCompactor {
           const { gadget, offset } = all.get(id) as { gadget: Gadget; offset: Location };
           const input = gadget.getInputs().find((s) => s.add(offset).equals(next));
           checkState(input !== undefined, () => `Output at ${side} does not meet an input`);
-          if (this.wireGadgets.has(gadget)) {
+          if (isWire(id, gadget)) {
+            pieces.push({ gadget, rel: [offset.x - r.pos[0], offset.y - r.pos[1]] });
             side = gadget.getOutput(0).add(offset);
             checkState(side.direction === out.direction, 'Wire changes direction');
             continue;
           }
           const to = index.get(id) as number;
-          const adjacent = side.equals(out.add(r.pos[0], r.pos[1]));
-          runs.push({ from: index.get(r.id) as number, out: out.location, to, in: input.location, dir: out.direction, adjacent });
+          const adjacent = pieces.length === 0;
+          const dir = out.direction;
+          const a = dir.isX() ? 0 : 1;
+          const p = 1 - a;
+          const outAbs = r.pos[a] + (a === 0 ? out.x : out.y);
+          const inAbs = offset[a === 0 ? 'x' : 'y'] + (a === 0 ? input.x : input.y);
+          const initialLength = Math.abs(inAbs - outAbs) - 1;
+          const perpPos = r.pos[p] + (p === 0 ? out.x : out.y);
+          const actualBand = wireBand(
+            pieces.map((wp) => wp.gadget),
+            dir,
+          );
+          const candidates = adjacent
+            ? []
+            : (this.wireSpecs[dir.ordinal] ?? []).filter(
+                (spec) => spec.minLength <= initialLength && perpPos - spec.band[0] >= 0,
+              );
+          runs.push({
+            from: index.get(r.id) as number,
+            out: out.location,
+            to,
+            in: input.location,
+            dir,
+            adjacent,
+            initialLength,
+            actualBand,
+            pieces,
+            candidates,
+            specIndex: -1,
+          });
           break;
         }
       }
     }
     return { rigids, runs };
+  }
+
+  /**
+   * Picks a wire spec for each non-adjacent run (or keeps its exact input pieces when no flexible
+   * band fits) so that no two boxes overlap in the initial placement.
+   */
+  private resolveInitialOverlaps(rigids: readonly Rigid[], runs: Run[]): void {
+    const rigidBoxes: Rect[] = rigids.map((r) => [
+      r.pos[0],
+      r.pos[0] + r.gadget.sizeX - 1,
+      r.pos[1],
+      r.pos[1] + r.gadget.sizeY - 1,
+    ]);
+    const flexBox = (run: Run): Rect => {
+      const spec = run.candidates[run.specIndex];
+      const from = rigids[run.from];
+      const to = rigids[run.to];
+      const a = run.dir.isX() ? 0 : 1;
+      const p = 1 - a;
+      const outA = from.pos[a] + (a === 0 ? run.out.x : run.out.y);
+      const inA = to.pos[a] + (a === 0 ? run.in.x : run.in.y);
+      const alongLo = run.dir.isPositive() ? outA + 1 : inA + 1;
+      const alongHi = run.dir.isPositive() ? inA - 1 : outA - 1;
+      const perp = from.pos[p] + (p === 0 ? run.out.x : run.out.y);
+      const perpLo = perp - spec.band[0];
+      const perpHi = perp + spec.band[1];
+      return a === 0 ? [alongLo, alongHi, perpLo, perpHi] : [perpLo, perpHi, alongLo, alongHi];
+    };
+    const fixedBoxes = (run: Run): Rect[] => {
+      const from = rigids[run.from];
+      return run.pieces.map((piece) => [
+        from.pos[0] + piece.rel[0],
+        from.pos[0] + piece.rel[0] + piece.gadget.sizeX - 1,
+        from.pos[1] + piece.rel[1],
+        from.pos[1] + piece.rel[1] + piece.gadget.sizeY - 1,
+      ]);
+    };
+    const advance = (run: Run): void => {
+      while (++run.specIndex < run.candidates.length) {
+        const box = flexBox(run);
+        if (!rigidBoxes.some((rb) => rectsOverlap(box, rb))) return;
+      }
+      run.specIndex = -1;
+    };
+    for (const run of runs) {
+      if (!run.adjacent) advance(run);
+    }
+    const excess = (run: Run): number => {
+      const spec = run.candidates[run.specIndex];
+      return spec.band[0] - run.actualBand[0] + (spec.band[1] - run.actualBand[1]);
+    };
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const u of runs) {
+        if (u.adjacent || u.specIndex < 0) continue;
+        const uBox = flexBox(u);
+        for (const v of runs) {
+          if (v === u || v.adjacent || v.specIndex >= 0) continue;
+          if (fixedBoxes(v).some((fb) => rectsOverlap(uBox, fb))) {
+            advance(u);
+            changed = true;
+            break;
+          }
+        }
+      }
+      if (changed) continue;
+      for (let i = 0; i < runs.length && !changed; i++) {
+        const u = runs[i];
+        if (u.adjacent || u.specIndex < 0) continue;
+        const uBox = flexBox(u);
+        for (let j = i + 1; j < runs.length; j++) {
+          const v = runs[j];
+          if (v.adjacent || v.specIndex < 0) continue;
+          if (!rectsOverlap(uBox, flexBox(v))) continue;
+          const uHasNext = u.specIndex + 1 < u.candidates.length;
+          const vHasNext = v.specIndex + 1 < v.candidates.length;
+          let target: Run;
+          if (uHasNext !== vHasNext) target = uHasNext ? u : v;
+          else if (excess(u) !== excess(v)) target = excess(u) > excess(v) ? u : v;
+          else target = u.initialLength <= v.initialLength ? u : v;
+          advance(target);
+          changed = true;
+          break;
+        }
+      }
+    }
   }
 
   /** Boxes occupied by rigid gadgets and by the wires of runs (as offsets from rigid gadgets). */
@@ -141,8 +323,18 @@ export class GadgetCompactor {
     }));
     for (const run of runs) {
       if (run.adjacent) continue;
-      const spec = this.wireSpec[run.dir.ordinal];
-      if (spec === undefined) throw new Error(`Cannot wire in direction ${run.dir}`);
+      if (run.specIndex < 0) {
+        for (const piece of run.pieces) {
+          boxes.push({
+            bounds: [
+              [run.from, piece.rel[0], run.from, piece.rel[0] + piece.gadget.sizeX - 1],
+              [run.from, piece.rel[1], run.from, piece.rel[1] + piece.gadget.sizeY - 1],
+            ],
+          });
+        }
+        continue;
+      }
+      const spec = run.candidates[run.specIndex];
       const a = run.dir.isX() ? 0 : 1; // axis of flow
       const p = 1 - a;
       const outOff = [run.out.x, run.out.y];
@@ -162,7 +354,7 @@ export class GadgetCompactor {
   }
 
   /** Least positions along axis (0 = x, 1 = y) keeping all overlapping pairs in order. */
-  private compactAxis(rigids: Rigid[], runs: readonly Run[], axis: number): boolean {
+  private compactAxis(rigids: Rigid[], runs: Run[], axis: number): boolean {
     const n = rigids.length;
     const other = 1 - axis;
     // edges: pos[to] >= pos[from] + w
@@ -188,17 +380,24 @@ export class GadgetCompactor {
         atLeast(run.from, run.to, inOff[axis] - outOff[axis]);
         continue;
       }
-      const spec = this.wireSpec[run.dir.ordinal] as { minLength: number };
       if (run.adjacent) {
         // directly connected ports stay adjacent
         const s = run.dir.isPositive() ? 1 : -1;
         atLeast(run.to, run.from, outOff[axis] + s - inOff[axis]);
         atLeast(run.from, run.to, inOff[axis] - s - outOff[axis]);
-      } else if (run.dir.isPositive()) {
-        // in - out - 1 >= minLength
-        atLeast(run.to, run.from, outOff[axis] + 1 + spec.minLength - inOff[axis]);
+      } else if (run.specIndex < 0) {
+        // fixed-length run keeps its exact original wire pieces
+        const delta = (run.dir.isPositive() ? 1 : -1) * (run.initialLength + 1);
+        atLeast(run.to, run.from, outOff[axis] + delta - inOff[axis]);
+        atLeast(run.from, run.to, inOff[axis] - delta - outOff[axis]);
       } else {
-        atLeast(run.from, run.to, inOff[axis] + 1 + spec.minLength - outOff[axis]);
+        const spec = run.candidates[run.specIndex];
+        if (run.dir.isPositive()) {
+          // in - out - 1 >= minLength
+          atLeast(run.to, run.from, outOff[axis] + 1 + spec.minLength - inOff[axis]);
+        } else {
+          atLeast(run.from, run.to, inOff[axis] + 1 + spec.minLength - outOff[axis]);
+        }
       }
     }
     const boxes = this.boxes(rigids, runs);
@@ -271,19 +470,6 @@ export class GadgetCompactor {
     return moved;
   }
 
-  /** Width and height of the bounding box of all gadgets and wires. */
-  private extent(rigids: readonly Rigid[], runs: readonly Run[]): [number, number] {
-    let w = 0;
-    let h = 0;
-    for (const b of this.boxes(rigids, runs)) {
-      const [, , xv, xo] = b.bounds[0];
-      const [, , yv, yo] = b.bounds[1];
-      w = Math.max(w, rigids[xv].pos[0] + xo + 1);
-      h = Math.max(h, rigids[yv].pos[1] + yo + 1);
-    }
-    return [w, h];
-  }
-
   private rebuild(placement: GadgetPlacement, rigids: readonly Rigid[], runs: readonly Run[]): GadgetPlacement {
     const config = new GadgetConfiguration();
     const ids = new Map<number, number>();
@@ -294,20 +480,34 @@ export class GadgetCompactor {
     }
     const origin = new Location(0, 0);
     for (const run of runs) {
+      if (run.adjacent) continue;
       const a = rigids[run.from];
+      if (run.specIndex < 0) {
+        for (const piece of run.pieces) {
+          const offset = new Location(a.pos[0] + piece.rel[0], a.pos[1] + piece.rel[1]);
+          checkState(config.canConnect(offset, piece.gadget), () => `Could not place wire ${piece.gadget.name} at ${offset}`);
+          config.connect(offset, piece.gadget);
+        }
+        continue;
+      }
       const b = rigids[run.to];
       const out = new Side(run.out.add(a.pos[0], a.pos[1]), run.dir);
       const input = run.in.add(b.pos[0], b.pos[1]);
       const length = Math.abs(input.x - out.x) + Math.abs(input.y - out.y) - 1;
       if (length === 0) continue;
-      const spec = this.wireSpec[run.dir.ordinal] as { thick: number };
+      const spec = run.candidates[run.specIndex];
       const wire = this.gadgets.wirer.wire(out.opposite(), length, spec.thick);
       checkState(config.canConnectConfig(origin, wire), () => `Could not connect wire from ${out}`);
       config.connectConfig(origin, wire);
     }
     const nodeGadgets = new Map<string, number>();
     for (const [key, id] of placement.nodeGadgets) nodeGadgets.set(key, ids.get(id) as number);
-    const [width, height] = this.extent(rigids, runs);
+    let width = 0;
+    let height = 0;
+    for (const { gadget, offset } of config.getPlacements()) {
+      width = Math.max(width, offset.x + gadget.sizeX);
+      height = Math.max(height, offset.y + gadget.sizeY);
+    }
     return { config, nodeGadgets, width, height };
   }
 }

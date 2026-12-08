@@ -30,4 +30,26 @@ describe('GadgetPlanarizer', () => {
     const check = validatePlacement(placement.config, placement.nodeGadgets, { layout: layout, atomic: atomic });
     expect(check.errors).toEqual([]);
   });
+
+  it.each([
+    ['candidates', -1],
+    ['candidates', 0.5],
+    ['candidates', Number.NaN],
+    ['iterations', -1],
+    ['iterations', 2.5],
+    ['incrementalBelow', Number.POSITIVE_INFINITY],
+    ['ignoreStep', -0.1],
+    ['ignoreStep', Number.NaN],
+  ] as const)('rejects invalid %s=%s', (key, value) => {
+    const gadget = (name: string) => readTestGadget(`types/gadget/circuit/${name}.txt`);
+    const gadgets = new GadgetSet(
+      [gadget('wire_2'), gadget('wire_3')].flatMap(getSymmetries),
+      getSymmetries(gadget('turn')),
+      getRotations(readTestGadget('transform/crossover.txt')),
+      gadget('empty'),
+      ['and', 'or', 'variable', 'split', 'end'].map(gadget),
+    );
+    const atomic = new ConfigurationResolver([], new Set(['AND', 'OR', 'VARIABLE', 'SPLIT', 'END'])).process(parseSAT('x'));
+    expect(() => new GadgetPlanarizer(gadgets, { [key]: value }).process(atomic)).toThrow(new RegExp(key));
+  });
 });
