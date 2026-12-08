@@ -6,7 +6,7 @@ import { Direction } from '../../types/direction';
 import { Location } from '../../types/location';
 import { Side } from '../../types/side';
 import type { Random } from '../../utils/random';
-import { checkState, IllegalArgumentError } from '../../utils/preconditions';
+import { checkArgument, checkState, IllegalArgumentError } from '../../utils/preconditions';
 import type { CostFunction } from './costFunction';
 import { DijkstrasPather } from './dijkstrasPather';
 
@@ -73,6 +73,13 @@ export function findPorts(grid: CellConfiguration, node: AtomicNode): [AtomicPor
   return result;
 }
 
+/** A candidate variant and location for re-placing a node, with its estimated cost. */
+export interface Replacement {
+  location: Location;
+  variant: number;
+  cost: number;
+}
+
 /**
  * Finds the cheapest variant and location for re-placing a (deleted) node, summing shortest path costs
  * to all connected ports plus the cost of the node's own cells. nodeGrids holds one grid per variant of
@@ -90,6 +97,22 @@ export function findReplacement(
   probIgnore: number,
   random: Random,
 ): { location: Location; variant: number } | null {
+  const [best] = findReplacements(grid, config, node, nodeGrids, cost, probIgnore, random, 1);
+  return best === undefined ? null : { location: best.location, variant: best.variant };
+}
+
+/** Like {@link findReplacement}, but returns up to count cheapest candidates, cheapest first (stable). */
+export function findReplacements(
+  grid: CellConfiguration,
+  config: AtomicConfiguration,
+  node: AtomicNode,
+  nodeGrids: readonly CellConfiguration[],
+  cost: CostFunction,
+  probIgnore: number,
+  random: Random,
+  count: number,
+): Replacement[] {
+  checkArgument(Number.isInteger(count) && count >= 1, () => `count must be a whole number ≥ 1, got ${count}`);
   const portKey = (p: AtomicPort) => `${p.port.isInput() ? 'I' : 'O'}${p.port.portNumber}`;
   const ports0 = findPorts(nodeGrids[0], node);
   const pathers = new Map<string, DijkstrasPather>();
@@ -101,8 +124,7 @@ export function findReplacement(
   if (ignore.every((b) => b)) ignore = ports0.map(() => false); // jailbreak :)
   const ignored = new Set(ports0.filter((_, k) => ignore[k]).map(([port]) => portKey(port)));
 
-  let min = -1;
-  let best: { location: Location; variant: number } | null = null;
+  const best: Replacement[] = [];
   nodeGrids.forEach((nodeGrid, variant) => {
     const ports = findPorts(nodeGrid, node).map(([port, side]) => {
       const pather = pathers.get(portKey(port));
@@ -126,10 +148,11 @@ export function findReplacement(
           sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.x + i, loc.y + j);
         }
       }
-      if (min === -1 || sum < min) {
-        min = sum;
-        best = { location: loc, variant };
-      }
+      if (best.length === count && sum >= best[count - 1].cost) continue;
+      let k = best.length;
+      while (k > 0 && sum < best[k - 1].cost) k--;
+      best.splice(k, 0, { location: loc, variant, cost: sum });
+      if (best.length > count) best.pop();
     }
   });
   return best;

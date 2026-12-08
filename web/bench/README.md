@@ -12,7 +12,7 @@ npm run bench -- --filter '^cnf'    # cases whose name matches a regex
 npm run bench -- --update-baseline  # full run; rewrites bench/baseline.json
 ```
 
-Other options: `--seeds N`, `--iterations N` (planarizer iterations; default 16), `--games Akari,Minesweeper`,
+Other options: `--seeds N`, `--iterations N` (planarizer iterations; default the planarizer's), `--games Akari,Minesweeper`,
 `--symmetries spec,none,rotation,all` (node gadget symmetries; `spec` keeps the example specs' setting),
 `--jobs N` (worker threads; default all cores), `--out path` (default `bench/latest.json`), `--baseline path`.
 

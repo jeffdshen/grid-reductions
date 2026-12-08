@@ -1,13 +1,16 @@
 import { parseCellConfiguration } from '../../../src/parser/cellConfigurationParser';
+import { parseSAT } from '../../../src/parser/sat/satParser';
+import { ConfigurationResolver } from '../../../src/transform/configurationResolver';
 import { getRotations, getSymmetries } from '../../../src/transform/gadgetUtils';
 import { BaseCost } from '../../../src/transform/planar/costFunction';
 import { DijkstrasPather } from '../../../src/transform/planar/dijkstrasPather';
 import { GadgetSet } from '../../../src/transform/planar/gadgetSet';
-import { deleteNode } from '../../../src/transform/planar/planarUtils';
+import { deleteNode, findReplacements } from '../../../src/transform/planar/planarUtils';
 import { CellConfiguration } from '../../../src/types/configuration/cellConfiguration';
 import { AtomicNode, Node, NodeType } from '../../../src/types/configuration/nodes';
 import { Direction } from '../../../src/types/direction';
 import { Side } from '../../../src/types/side';
+import { seededRandom } from '../../../src/utils/random';
 import { readTestResource } from '../../helpers/examples';
 import { readTestGadget } from '../../helpers/resources';
 
@@ -37,5 +40,25 @@ describe('DijkstrasPather', () => {
     const pather = new DijkstrasPather(grid, start, cost, false, targetOutOfBounds);
     expect(pather.canReach(new Side(2, 2, Direction.WEST))).toBe(true);
     expect(pather.canReach(targetOutOfBounds)).toBe(false);
+  });
+});
+
+describe('findReplacements', () => {
+  it('rejects a count that is not a whole number ≥ 1', () => {
+    const g = (name: string) => readTestGadget(`types/gadget/circuit/${name}.txt`);
+    const gadgets = new GadgetSet(
+      [g('wire_2'), g('wire_3')].flatMap(getSymmetries),
+      getSymmetries(g('turn')),
+      getRotations(readTestGadget('transform/crossover.txt')),
+      g('empty'),
+      [g('variable')],
+    );
+    const config = new ConfigurationResolver([], new Set(['VARIABLE', 'END'])).process(parseSAT('x'));
+    const node = [...config.getNodes()][0];
+    const grid = new CellConfiguration(5, 5);
+    const nodeGrid = new CellConfiguration(1, 1);
+    for (const count of [0, -2, 1.5]) {
+      expect(() => findReplacements(grid, config, node, [nodeGrid], new BaseCost(grid, gadgets), 0, seededRandom(0), count)).toThrow(/count/);
+    }
   });
 });
