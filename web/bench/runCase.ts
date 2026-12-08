@@ -88,7 +88,8 @@ export async function runCase(run: RunSpec, read: AssetReader): Promise<RunRecor
     const layout = time('planarize', () =>
       pipeline.planarize(atomic, { random: seededRandom(run.seed), iterations: run.iterations }),
     );
-    const placement = time('align', () => pipeline.align(layout));
+    const aligned = time('align', () => pipeline.align(layout));
+    const placement = time('compact', () => pipeline.compact(aligned));
     const check = time('validate', () => validatePlacement(placement.config, placement.nodeGadgets, { atomic }));
     const stats = placementStats(placement.config, placement.nodeGadgets);
     return { ...record, valid: check.errors.length === 0, errors: check.errors.slice(0, 5), stats };

@@ -1,6 +1,6 @@
 # Layout benchmark
 
-Runs the reduction pipeline (substitute → planarize → align) on a fixed corpus of formulas
+Runs the reduction pipeline (substitute → planarize → align → compact) on a fixed corpus of formulas
 (`corpus.ts`) for each game, symmetry setting and seed, and records the size of the final gadget
 placement, which is the true cost of a layout. Every placement is checked with `validatePlacement`
 against the formula's circuit; any invalid run fails the benchmark.
@@ -32,5 +32,5 @@ change meant to change layouts, and include the comparison table in the pull req
 ## Corpus
 
 Random cases are generated from fixed seeds, so the corpus only changes when `corpus.ts` does. Add
-cases rather than editing existing ones, so baselines stay comparable. Cases are small because the
-planarizer is slow: a 3-variable, 2-clause CNF takes over a minute in Akari.
+cases rather than editing existing ones, so baselines stay comparable. Cases are small so that the
+full corpus (3 seeds) runs in about 2 minutes on 2 cores. The planarizer takes up to about 10 s per case.

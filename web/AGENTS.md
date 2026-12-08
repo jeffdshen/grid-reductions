@@ -18,6 +18,6 @@ npm run bench -- --update-baseline       # full benchmark; rewrites bench/baseli
 
 ## Testing
 
-- Planarization is slow: seconds per small formula, and minutes for large ones or for Minesweeper. Tests that run the whole pipeline must use tiny formulas. Check gate logic with truth tables or circuit evaluation instead of full runs.
+- Planarization is the slow stage: about 1-10 s per bench case, and more for larger formulas. Tests that run the whole pipeline must use tiny formulas. Check gate logic with truth tables or circuit evaluation instead of full runs.
 - `validatePlacement(config, nodeGadgets, { atomic, layout? })` is the correctness check for any placement. Every pipeline output should pass it.
 - Layout changes should be judged with `npm run bench`, which measures the final placement area (the true cost) over a fixed corpus and several seeds. Update `bench/baseline.json` in the same pull request when a change is meant to change the results.

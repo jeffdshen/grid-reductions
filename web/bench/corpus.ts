@@ -7,7 +7,7 @@ export const GAMES: readonly string[] = ['Akari', 'Minesweeper'];
 /**
  * The benchmark corpus. Random cases are generated from fixed seeds, so the corpus never changes
  * unless this file does; add new cases rather than editing existing ones, to keep baselines comparable.
- * Cases are small because the planarizer is slow (a 3-variable, 2-clause CNF takes over a minute; the full corpus with 3 seeds takes about half an hour on 2 cores).
+ * Cases are small so that the full corpus with 3 seeds runs in about 2 minutes on 2 cores (up to about 10 s of planarization per case).
  */
 export const CORPUS: readonly BenchCase[] = [
   // the example specs' formulas (from the thesis)

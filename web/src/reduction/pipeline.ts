@@ -1,6 +1,7 @@
 import { parseSAT } from '../parser/sat/satParser';
 import { ConfigurationResolver } from '../transform/configurationResolver';
-import { LPGadgetPlacer, type PlacementResult } from '../transform/lpGadgetPlacer';
+import { GadgetCompactor } from '../transform/compactor';
+import { type GadgetPlacement, LPGadgetPlacer, type PlacementResult } from '../transform/lpGadgetPlacer';
 import { GadgetPlanarizer, type PlanarizerOptions } from '../transform/planar/gadgetPlanarizer';
 import type { GadgetSet } from '../transform/planar/gadgetSet';
 import type { AtomicConfiguration } from '../types/configuration/atomicConfiguration';
@@ -37,8 +38,13 @@ export class ReductionPipeline {
     return new LPGadgetPlacer(this.gadgetSet).place(layout);
   }
 
+  /** Shrinks an aligned placement in 2D, keeping its gadgets and connections (not in the Java code). */
+  compact(placement: GadgetPlacement): GadgetPlacement {
+    return new GadgetCompactor(this.gadgetSet).compact(placement);
+  }
+
   /** GadgetPlacement */
-  toGrid(placement: PlacementResult): Grid<string> {
+  toGrid(placement: GadgetPlacement): Grid<string> {
     return placement.config.toGrid(this.gadgetSet.empty);
   }
 }
