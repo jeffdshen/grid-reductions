@@ -11,6 +11,25 @@ import { seededRandom } from '../../../src/utils/random';
 import { loadExample } from '../../helpers/examples';
 
 describe('cost function', () => {
+  it('prices a replacement turn without rebuilding the cost function', async () => {
+    const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
+    const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
+    const key = directionListKey([Direction.NORTH, Direction.WEST]);
+    const cost = new BaseCost(new CellConfiguration(1, 1), gadgetSet);
+    const turn = new TurnCell(Direction.NORTH, Direction.WEST);
+    expect(cost.getCost(turn, 0, 0)).toBe(7);
+    gadgetSet.turns.set(key, big.turns.get(key)!);
+    expect(cost.getCost(turn, 0, 0)).toBe(13);
+  });
+
+  it('reports a removed turn when an existing cost function next uses it', async () => {
+    const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
+    const key = directionListKey([Direction.NORTH, Direction.WEST]);
+    const cost = new BaseCost(new CellConfiguration(1, 1), gadgetSet);
+    gadgetSet.turns.delete(key);
+    expect(() => cost.getCost(new TurnCell(Direction.NORTH, Direction.WEST), 0, 0)).toThrow(`Missing gadget for ${key}`);
+  });
+
   it('uses the gadget set as it is when the cost function is built', async () => {
     const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
     const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
