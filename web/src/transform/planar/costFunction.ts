@@ -2,16 +2,15 @@ import { type Cell, CellType, CrossoverCell, idKey, TurnCell, WireCell } from '.
 import type { CellConfiguration } from '../../types/configuration/cellConfiguration';
 import { Direction } from '../../types/direction';
 import type { Gadget } from '../../types/gadget';
-import type { Location } from '../../types/location';
+import { IllegalArgumentError } from '../../utils/preconditions';
 import { directionListKey, directionSetKey } from '../gadgetUtils';
 import { getSize } from '../gridUtils';
 import type { GadgetSet } from './gadgetSet';
 
 export interface CostFunction {
   getTotalCost(): number;
-  getCost(c: Cell, loc: Location): number;
-  /** Fast path for getCost of a routing cell; see {@link wireCellIndex}, {@link turnCellIndex}, {@link crossoverCellIndex}. */
-  getRoutingCost(index: number, x: number, y: number): number;
+  /** Cost of putting cell c at (x, y). Routing passes the shared cells from {@link routingCell}. */
+  getCost(c: Cell, x: number, y: number): number;
 }
 
 /** Placeholder size for ports of nodes spanning multiple cells. */
@@ -34,6 +33,28 @@ export function crossoverCellIndex(out1: number, out2: number): number {
 
 const ROUTING_CELLS = 36;
 
+/** Shared routing cells by index; undefined where the directions are parallel (no such turn or crossover). */
+const routingCells: (Cell | undefined)[] = (() => {
+  const cells = new Array<Cell | undefined>(ROUTING_CELLS).fill(undefined);
+  const dirs = Direction.values();
+  for (const o of dirs) cells[wireCellIndex(o.ordinal)] = WireCell.getWire(o);
+  for (const a of dirs) {
+    for (const b of dirs) {
+      if (a.parallel(b)) continue;
+      cells[turnCellIndex(a.ordinal, b.ordinal)] = new TurnCell(a, b);
+      cells[crossoverCellIndex(a.ordinal, b.ordinal)] = new CrossoverCell(a, b);
+    }
+  }
+  return cells;
+})();
+
+/** The shared routing cell with the given index; see {@link wireCellIndex}, {@link turnCellIndex}, {@link crossoverCellIndex}. */
+export function routingCell(index: number): Cell {
+  const c = routingCells[index];
+  if (c === undefined) throw new IllegalArgumentError(`No routing cell with index ${index}`);
+  return c;
+}
+
 /**
  * Sizes of every routing cell (wire, turn, crossover), indexed as above: incremental x/y sizes and the
  * base cost (base x + base y + 1). Invalid cells or missing gadgets keep their error, thrown on use.
@@ -47,12 +68,9 @@ interface RoutingTable {
   errors: (Error | undefined)[];
 }
 
-const tables = new WeakMap<GadgetSet, RoutingTable>();
-
+/** Sizes of every routing cell with the current gadgets of the set. */
 function routingTable(gadgets: GadgetSet): RoutingTable {
-  let t = tables.get(gadgets);
-  if (t !== undefined) return t;
-  t = {
+  const t: RoutingTable = {
     incX: new Int32Array(ROUTING_CELLS),
     incY: new Int32Array(ROUTING_CELLS),
     baseX: new Int32Array(ROUTING_CELLS),
@@ -60,28 +78,22 @@ function routingTable(gadgets: GadgetSet): RoutingTable {
     base: new Int32Array(ROUTING_CELLS),
     errors: new Array<Error | undefined>(ROUTING_CELLS).fill(undefined),
   };
-  const dirs = Direction.values();
-  const table = t;
-  const set = (index: number, make: () => Cell) => {
-    try {
-      const c = make();
-      table.incX[index] = cellSize(gadgets, c, Direction.EAST, false, false);
-      table.incY[index] = cellSize(gadgets, c, Direction.SOUTH, false, false);
-      table.baseX[index] = cellSize(gadgets, c, Direction.EAST, true, false);
-      table.baseY[index] = cellSize(gadgets, c, Direction.SOUTH, true, false);
-      table.base[index] = table.baseX[index] + table.baseY[index] + 1;
-    } catch (e) {
-      table.errors[index] = e instanceof Error ? e : new Error(String(e));
+  for (let index = 0; index < ROUTING_CELLS; index++) {
+    const c = routingCells[index];
+    if (c === undefined) {
+      t.errors[index] = new IllegalArgumentError(`No routing cell with index ${index}`);
+      continue;
     }
-  };
-  for (const o of dirs) set(wireCellIndex(o.ordinal), () => WireCell.getWire(o));
-  for (const a of dirs) {
-    for (const b of dirs) {
-      set(turnCellIndex(a.ordinal, b.ordinal), () => new TurnCell(a, b));
-      set(crossoverCellIndex(a.ordinal, b.ordinal), () => new CrossoverCell(a, b));
+    try {
+      t.incX[index] = cellSize(gadgets, c, Direction.EAST, false, false);
+      t.incY[index] = cellSize(gadgets, c, Direction.SOUTH, false, false);
+      t.baseX[index] = cellSize(gadgets, c, Direction.EAST, true, false);
+      t.baseY[index] = cellSize(gadgets, c, Direction.SOUTH, true, false);
+      t.base[index] = t.baseX[index] + t.baseY[index] + 1;
+    } catch (e) {
+      t.errors[index] = e instanceof Error ? e : new Error(String(e));
     }
   }
-  tables.set(gadgets, t);
   return t;
 }
 
@@ -199,23 +211,21 @@ export class AbstractCostFunction implements CostFunction {
     return this.totalCost;
   }
 
-  getRoutingCost(index: number, x: number, y: number): number {
-    const t = this.table;
-    if (t.errors[index] !== undefined) throw t.errors[index];
-    const w = this.incrWeight;
-    if (w === 0) return t.base[index];
-    const dx = t.incX[index] - this.costX[x];
-    const dy = t.incY[index] - this.costY[y];
-    return (dx > 0 ? dx : 0) * w + (dy > 0 ? dy : 0) * w + t.base[index];
-  }
-
-  getCost(c: Cell, loc: Location): number {
+  getCost(c: Cell, cx: number, cy: number): number {
     const k = routingIndex(c);
-    if (k >= 0) return this.getRoutingCost(k, loc.x, loc.y);
+    if (k >= 0) {
+      const t = this.table;
+      if (t.errors[k] !== undefined) throw t.errors[k];
+      const w = this.incrWeight;
+      if (w === 0) return t.base[k];
+      const dx = t.incX[k] - this.costX[cx];
+      const dy = t.incY[k] - this.costY[cy];
+      return (dx > 0 ? dx : 0) * w + (dy > 0 ? dy : 0) * w + t.base[k];
+    }
     const x = this.getIncrementalCost(c, Direction.EAST);
     const y = this.getIncrementalCost(c, Direction.SOUTH);
-    const curX = this.costX[loc.x];
-    const curY = this.costY[loc.y];
+    const curX = this.costX[cx];
+    const curY = this.costY[cy];
     return (
       Math.max(0, x - curX) * this.incrWeight +
       Math.max(0, y - curY) * this.incrWeight +

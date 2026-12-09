@@ -3,7 +3,7 @@ import type { CellConfiguration } from '../../types/configuration/cellConfigurat
 import { Direction } from '../../types/direction';
 import { Side } from '../../types/side';
 import { IllegalArgumentError } from '../../utils/preconditions';
-import { type CostFunction, crossoverCellIndex, turnCellIndex, wireCellIndex } from './costFunction';
+import { type CostFunction, crossoverCellIndex, routingCell, turnCellIndex, wireCellIndex } from './costFunction';
 
 // indexed by direction ordinal
 const DIRS = Direction.values();
@@ -150,13 +150,13 @@ export class DijkstrasPather {
       const d = OPP[sdir];
       if (kd === WIRE) {
         const index = crossoverCellIndex(wireOut[ck], isInput ? sdir : d);
-        relax(u, du, base + sdir, cost.getRoutingCost(index, x, y));
+        relax(u, du, base + sdir, cost.getCost(routingCell(index), x, y));
       } else if (kd === EMPTY) {
-        relax(u, du, base + sdir, cost.getRoutingCost(wireCellIndex(isInput ? sdir : d), x, y));
+        relax(u, du, base + sdir, cost.getCost(routingCell(wireCellIndex(isInput ? sdir : d)), x, y));
         const cw = CW[d];
-        relax(u, du, base + cw, cost.getRoutingCost(isInput ? turnCellIndex(cw, d) : turnCellIndex(d, cw), x, y));
+        relax(u, du, base + cw, cost.getCost(routingCell(isInput ? turnCellIndex(cw, d) : turnCellIndex(d, cw)), x, y));
         const acw = ACW[d];
-        relax(u, du, base + acw, cost.getRoutingCost(isInput ? turnCellIndex(acw, d) : turnCellIndex(d, acw), x, y));
+        relax(u, du, base + acw, cost.getCost(routingCell(isInput ? turnCellIndex(acw, d) : turnCellIndex(d, acw)), x, y));
       }
     }
   }
