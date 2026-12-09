@@ -6,11 +6,6 @@ import { JavaPriorityQueue } from '../../utils/javaPriorityQueue';
 import { IllegalArgumentError } from '../../utils/preconditions';
 import type { CostFunction } from './costFunction';
 
-interface QueueNode {
-  v: number;
-  dist: number;
-}
-
 function sharedPairs(create: (a: Direction, b: Direction) => Cell) {
   const cells: Cell[] = [];
   return (a: Direction, b: Direction) => cells[a.ordinal * 4 + b.ordinal] ??= create(a, b);
@@ -30,6 +25,7 @@ export class DijkstrasPather {
   private readonly prev: Int32Array;
   private readonly seen: Uint8Array;
   private readonly startKey: number;
+  private readonly queue = new JavaPriorityQueue();
 
   constructor(
     private readonly grid: CellConfiguration,
@@ -65,28 +61,31 @@ export class DijkstrasPather {
   }
 
   private run(targetKey: number): void {
-    const queue = new JavaPriorityQueue<QueueNode>((a, b) => a.dist - b.dist);
+    const queue = this.queue;
     this.dist[this.startKey] = 0;
-    queue.add({ v: this.startKey, dist: 0 });
+    queue.add(this.startKey, 0);
     while (!queue.isEmpty()) {
-      const u = queue.poll() as QueueNode;
-      if (this.seen[u.v]) continue;
-      this.seen[u.v] = 1;
-      if (u.v === targetKey) return;
-      this.forEachNeighbor(u.v, (v, w) => {
-        if (this.seen[v]) return;
-        const alt = u.dist + w;
-        if (alt < this.dist[v]) {
-          this.dist[v] = alt;
-          this.prev[v] = u.v;
-          queue.add({ v, dist: alt });
-        }
-      });
+      const du = queue.peekPriority();
+      const u = queue.poll() as number;
+      if (this.seen[u]) continue;
+      this.seen[u] = 1;
+      if (u === targetKey) return;
+      this.relaxNeighbors(u, du);
     }
   }
 
-  /** Neighbors of the side u: moving through the cell on the other side of u. */
-  private forEachNeighbor(u: number, visit: (v: number, cost: number) => void): void {
+  private relax(u: number, du: number, v: number, w: number): void {
+    if (this.seen[v]) return;
+    const alt = du + w;
+    if (alt < this.dist[v]) {
+      this.dist[v] = alt;
+      this.prev[v] = u;
+      this.queue.add(v, alt);
+    }
+  }
+
+  /** Relaxes the neighbors of the side u: moving through the cell on the other side of u. */
+  private relaxNeighbors(u: number, du: number): void {
     const forward = Direction.values()[u & 3];
     const d = forward.opposite();
     const cell = u >> 2;
@@ -97,13 +96,13 @@ export class DijkstrasPather {
     const isInput = this.isInput;
     if (c.cellType === CellType.WIRE) {
       const next = crossover(c.getOutputDirection(0), isInput ? forward : d);
-      visit(this.keyXY(x, y, forward), this.cost.getCost(next, x, y));
+      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(next, x, y));
     } else if (c.cellType === CellType.EMPTY) {
-      visit(this.keyXY(x, y, forward), this.cost.getCost(WireCell.getWire(isInput ? forward : d), x, y));
+      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(WireCell.getWire(isInput ? forward : d), x, y));
       const cw = d.clockwise();
-      visit(this.keyXY(x, y, cw), this.cost.getCost(isInput ? turn(cw, d) : turn(d, cw), x, y));
+      this.relax(u, du, this.keyXY(x, y, cw), this.cost.getCost(isInput ? turn(cw, d) : turn(d, cw), x, y));
       const acw = d.anticlockwise();
-      visit(this.keyXY(x, y, acw), this.cost.getCost(isInput ? turn(acw, d) : turn(d, acw), x, y));
+      this.relax(u, du, this.keyXY(x, y, acw), this.cost.getCost(isInput ? turn(acw, d) : turn(d, acw), x, y));
     }
   }
 
