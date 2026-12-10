@@ -88,9 +88,9 @@ export class AbstractCostFunction {
   getCost(c: Cell, x: number, y: number): number {
     const { sizeX, sizeY } = this.cellSize(c);
     // Wires contribute their thickness to the base cost, but never expand a row or column.
-    const incremental = c.cellType === CellType.WIRE ? 0
-      : Math.max(0, sizeX - this.costX[x]) + Math.max(0, sizeY - this.costY[y]);
-    return incremental * this.incrWeight + sizeX + sizeY + 1;
+    if (c.cellType === CellType.WIRE) return sizeX + sizeY + 1;
+    return Math.max(0, sizeX - this.costX[x]) * this.incrWeight +
+      Math.max(0, sizeY - this.costY[y]) * this.incrWeight + sizeX + sizeY + 1;
   }
 }
 
