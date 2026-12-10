@@ -25,7 +25,7 @@ export class DijkstrasPather {
   private readonly prev: Int32Array;
   private readonly seen: Uint8Array;
   private readonly startKey: number;
-  private readonly queue = new JavaPriorityQueue();
+  private readonly queue = new JavaPriorityQueue<{ v: number; dist: number }>((a, b) => a.dist - b.dist);
 
   constructor(
     private readonly grid: CellConfiguration,
@@ -63,10 +63,9 @@ export class DijkstrasPather {
   private run(targetKey: number): void {
     const queue = this.queue;
     this.dist[this.startKey] = 0;
-    queue.add(this.startKey, 0);
+    queue.add({ v: this.startKey, dist: 0 });
     while (!queue.isEmpty()) {
-      const du = queue.peekPriority();
-      const u = queue.poll() as number;
+      const { v: u, dist: du } = queue.poll()!;
       if (this.seen[u]) continue;
       this.seen[u] = 1;
       if (u === targetKey) return;
@@ -80,7 +79,7 @@ export class DijkstrasPather {
     if (alt < this.dist[v]) {
       this.dist[v] = alt;
       this.prev[v] = u;
-      this.queue.add(v, alt);
+      this.queue.add({ v, dist: alt });
     }
   }
 
