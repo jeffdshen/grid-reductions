@@ -6,10 +6,13 @@ import { JavaPriorityQueue } from '../../utils/javaPriorityQueue';
 import { IllegalArgumentError } from '../../utils/preconditions';
 import type { CostFunction } from './costFunction';
 
-interface QueueNode {
-  v: number;
-  dist: number;
+function sharedPairs(create: (a: Direction, b: Direction) => Cell) {
+  const cells: Cell[] = [];
+  return (a: Direction, b: Direction) => cells[a.ordinal * 4 + b.ordinal] ??= create(a, b);
 }
+
+const turn = sharedPairs((input, output) => new TurnCell(input, output));
+const crossover = sharedPairs((a, b) => new CrossoverCell(a, b));
 
 /**
  * Shortest wire paths from a port side through the cell grid. Graph nodes are cell sides; a path can
@@ -22,12 +25,15 @@ export class DijkstrasPather {
   private readonly prev: Int32Array;
   private readonly seen: Uint8Array;
   private readonly startKey: number;
+  private readonly queue = new JavaPriorityQueue<{ v: number; dist: number }>((a, b) => a.dist - b.dist);
 
   constructor(
     private readonly grid: CellConfiguration,
     private readonly start: Side,
     private readonly cost: CostFunction,
     private readonly isInput: boolean,
+    /** Stop when this target is settled; other paths may not be available. */
+    target?: Side,
   ) {
     this.sizeY = grid.sizeY;
     const n = grid.sizeX * grid.sizeY * 4;
@@ -36,7 +42,8 @@ export class DijkstrasPather {
     this.seen = new Uint8Array(n);
     if (!grid.isValid(start.location)) throw new IllegalArgumentError(`Start ${start} is outside the grid`);
     this.startKey = this.key(start);
-    this.run();
+    const end = target?.opposite();
+    this.run(end && grid.isValid(end.location) ? this.key(end) : -1);
   }
 
   private key(s: Side): number {
@@ -53,47 +60,48 @@ export class DijkstrasPather {
     return new Side(Math.floor(cell / this.sizeY), cell % this.sizeY, d);
   }
 
-  private run(): void {
-    const queue = new JavaPriorityQueue<QueueNode>((a, b) => a.dist - b.dist);
+  private run(targetKey: number): void {
+    const queue = this.queue;
     this.dist[this.startKey] = 0;
     queue.add({ v: this.startKey, dist: 0 });
     while (!queue.isEmpty()) {
-      const u = queue.poll() as QueueNode;
-      if (this.seen[u.v]) continue;
-      this.seen[u.v] = 1;
-      this.forEachNeighbor(u.v, (v, w) => {
-        if (this.seen[v]) return;
-        const alt = u.dist + w;
-        if (alt < this.dist[v]) {
-          this.dist[v] = alt;
-          this.prev[v] = u.v;
-          queue.add({ v, dist: alt });
-        }
-      });
+      const { v: u, dist: du } = queue.poll()!;
+      if (this.seen[u]) continue;
+      this.seen[u] = 1;
+      if (u === targetKey) return;
+      this.relaxNeighbors(u, du);
     }
   }
 
-  /** Neighbors of the side u: moving through the cell on the other side of u. */
-  private forEachNeighbor(u: number, visit: (v: number, cost: number) => void): void {
-    const s = this.side(u);
-    const d = s.direction.opposite();
-    const x = s.x + s.direction.x;
-    const y = s.y + s.direction.y;
+  private relax(u: number, du: number, v: number, w: number): void {
+    if (this.seen[v]) return;
+    const alt = du + w;
+    if (alt < this.dist[v]) {
+      this.dist[v] = alt;
+      this.prev[v] = u;
+      this.queue.add({ v, dist: alt });
+    }
+  }
+
+  /** Relaxes the neighbors of the side u: moving through the cell on the other side of u. */
+  private relaxNeighbors(u: number, du: number): void {
+    const forward = Direction.values()[u & 3];
+    const d = forward.opposite();
+    const cell = u >> 2;
+    const x = Math.floor(cell / this.sizeY) + forward.x;
+    const y = cell % this.sizeY + forward.y;
     if (!this.grid.isValidXY(x, y)) return;
     const c = this.grid.getCellXY(x, y);
-    const loc = s.location.add(s.direction);
     const isInput = this.isInput;
     if (c.cellType === CellType.WIRE) {
-      const next: Cell = new CrossoverCell(c.getOutputDirection(0), isInput ? d.opposite() : d);
-      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(next, loc));
+      const next = crossover(c.getOutputDirection(0), isInput ? forward : d);
+      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(next, x, y));
     } else if (c.cellType === CellType.EMPTY) {
-      visit(this.keyXY(x, y, d.opposite()), this.cost.getCost(WireCell.getWire(isInput ? d.opposite() : d), loc));
+      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(WireCell.getWire(isInput ? forward : d), x, y));
       const cw = d.clockwise();
-      const turnCW = isInput ? new TurnCell(cw, d) : new TurnCell(d, cw);
-      visit(this.keyXY(x, y, cw), this.cost.getCost(turnCW, loc));
+      this.relax(u, du, this.keyXY(x, y, cw), this.cost.getCost(isInput ? turn(cw, d) : turn(d, cw), x, y));
       const acw = d.anticlockwise();
-      const turnACW = isInput ? new TurnCell(acw, d) : new TurnCell(d, acw);
-      visit(this.keyXY(x, y, acw), this.cost.getCost(turnACW, loc));
+      this.relax(u, du, this.keyXY(x, y, acw), this.cost.getCost(isInput ? turn(acw, d) : turn(d, acw), x, y));
     }
   }
 
