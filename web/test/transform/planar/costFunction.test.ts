@@ -4,13 +4,31 @@ import { directionListKey } from '../../../src/transform/gadgetUtils';
 import { AbstractCostFunction, BaseCost } from '../../../src/transform/planar/costFunction';
 import { DijkstrasPather } from '../../../src/transform/planar/dijkstrasPather';
 import { CellConfiguration } from '../../../src/types/configuration/cellConfiguration';
-import { type Cell, TurnCell } from '../../../src/types/configuration/cells';
+import { type Cell, NodeCell, TurnCell } from '../../../src/types/configuration/cells';
 import { Direction } from '../../../src/types/direction';
 import { Side } from '../../../src/types/side';
 import { seededRandom } from '../../../src/utils/random';
 import { loadExample } from '../../helpers/examples';
 
 describe('cost function', () => {
+  it('keeps the same detour with a fractional incremental weight', async () => {
+    const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
+    const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
+    const { EAST, NORTH, WEST } = Direction;
+    const key = directionListKey([WEST, NORTH]);
+    gadgetSet.turns.set(key, big.turns.get(key)!);
+    const grid = new CellConfiguration(7, 5);
+    const start = new Side(0, 2, EAST);
+    const end = new Side(5, 2, EAST);
+    grid.put(new NodeCell('start', [0]), start.location);
+    grid.put(new NodeCell('end', [1]), end.location);
+    grid.put(new TurnCell(NORTH, WEST), 6, 0);
+
+    const path = new DijkstrasPather(grid, start, new AbstractCostFunction(grid, gadgetSet, 0.7), false).getPath(end);
+    // web-port goes below the destination; weighting the sum selects the upper detour.
+    expect(path.some(s => s.x === 5 && s.y === 3)).toBe(true);
+  });
+
   it('preserves per-axis rounding with fractional incremental weights', async () => {
     const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
     const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
