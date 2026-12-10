@@ -1,7 +1,7 @@
 import { writeCellConfiguration } from '../../../src/parser/cellConfigurationParser';
 import { ReductionPipeline } from '../../../src/reduction/pipeline';
 import { directionListKey } from '../../../src/transform/gadgetUtils';
-import { BaseCost } from '../../../src/transform/planar/costFunction';
+import { AbstractCostFunction, BaseCost } from '../../../src/transform/planar/costFunction';
 import { DijkstrasPather } from '../../../src/transform/planar/dijkstrasPather';
 import { CellConfiguration } from '../../../src/types/configuration/cellConfiguration';
 import { type Cell, TurnCell } from '../../../src/types/configuration/cells';
@@ -11,6 +11,19 @@ import { seededRandom } from '../../../src/utils/random';
 import { loadExample } from '../../helpers/examples';
 
 describe('cost function', () => {
+  it('preserves per-axis rounding with fractional incremental weights', async () => {
+    const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
+    const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
+    const turn = new TurnCell(Direction.NORTH, Direction.WEST);
+    const grid = new CellConfiguration(1, 2);
+    grid.put(turn, 0, 0);
+    const cost = new AbstractCostFunction(grid, gadgetSet, 0.7);
+    const key = directionListKey([Direction.NORTH, Direction.WEST]);
+    gadgetSet.turns.set(key, big.turns.get(key)!);
+    // At (0, 1) the 6x6 turn grows the existing column by 3 and the empty row by 6.
+    expect(cost.getCost(turn, 0, 1)).toBe(3 * 0.7 + 6 * 0.7 + 6 + 6 + 1);
+  });
+
   it('prices a replacement turn without rebuilding the cost function', async () => {
     const { gadgetSet } = new ReductionPipeline(await loadExample('Akari'));
     const { gadgetSet: big } = new ReductionPipeline(await loadExample('Minesweeper'));
