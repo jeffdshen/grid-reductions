@@ -14,6 +14,10 @@ The layout lives in `src/`, which mirrors the Java packages:
 - `play/`: pure, game-agnostic interactive puzzle engines (constraint-solving Minesweeper and Akari).
 - `ui/`: the page, interactive canvas player, and the Web Worker that runs the pipeline.
 
+## Layout search
+
+The planarizer search differs from the Java code. The Java planarizer re-places each node at the location with the least estimated routing cost, and keeps the last layout. Here, each re-placement tries the 4 cheapest candidates (location and variant). It measures each one by the true area of its aligned placement, i.e. width × height from the alignment LP, and takes the smallest. The search keeps the best layout seen. `candidates: 0` reproduces the Java search.
+
 ## Formulas
 
 Operators, from tightest to loosest binding:
@@ -36,7 +40,7 @@ A node gadget name (e.g. `AND`) can have several **variants**, and the planarize
 - `"symmetries": "rotation"` or `"all"` on a node gadget creates the variants `r0`, `r90`, `r180` and `r270` (rotated clockwise). With `"all"` it also creates `t0` … `t270` (transposed, then rotated).
 - `"variant": "compact"` names a hand-drawn alternative with the same gadget name. Its variants are `compact/r0`, `compact/r90`, … A name may appear in several entries only if their variant names differ.
 - `"cellTransforms": {"rotate": {...}, "transpose": {...}}` in the spec maps cell strings under a clockwise quarter turn or a transpose. By default cells are unchanged, which is right for Akari and Minesweeper.
-- The planarizer first places each node with its default (first) variant. While re-placing nodes, it picks the cheapest variant and location.
+- The planarizer first places each node with its default (first) variant. While re-placing nodes, it chooses among all variants and locations.
 - Layout files record the variant on the node line: `NODE <macro> <name> <id...> [variant]`. Layouts without one, such as the Java ones, use the default variant.
 
 The example specs allow rotations of node gadgets. The "Node gadgets" selector in the page overrides `symmetries` for all node gadgets.
