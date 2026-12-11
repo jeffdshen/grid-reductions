@@ -123,7 +123,7 @@ export function findReplacement(
       if (!reachable) continue;
       for (let i = 0; i < nodeGrid.sizeX; i++) {
         for (let j = 0; j < nodeGrid.sizeY; j++) {
-          sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.add(i, j));
+          sum += cost.getCost(nodeGrid.getCellXY(i, j), loc.x + i, loc.y + j);
         }
       }
       if (min === -1 || sum < min) {

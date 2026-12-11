@@ -125,7 +125,7 @@ export class GadgetPlanarizerInstance {
   private connect(port: ReturnType<AtomicNode['getInputPort']>, isInput: boolean): void {
     const start = findPort(this.grid, port);
     const end = findPort(this.grid, this.config.getConnectingPort(port));
-    const path = new DijkstrasPather(this.grid, start, this.getNewCostFunction(), isInput).getPath(end);
+    const path = new DijkstrasPather(this.grid, start, this.getNewCostFunction(), isInput, end).getPath(end);
     if (isInput) putInputPath(this.grid, path);
     else putOutputPath(this.grid, path);
     this.expander.expand(this.grid);
