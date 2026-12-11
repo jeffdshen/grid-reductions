@@ -2,21 +2,26 @@
 
 A TypeScript port of the Java pipeline that runs entirely in the browser:
 
-SAT formula → configuration substitution → planarization → gadget alignment → gadget placement → image.
+SAT formula → configuration substitution → planarization → gadget alignment → compaction → gadget placement → image.
 
 The layout lives in `src/`, which mirrors the Java packages:
 
 - `parser/`: text formats for gadgets, configurations, layouts, grids, and SAT formulas.
-- `transform/`: substitution, planarization (`planar/`), alignment (`lpGadgetPlacer.ts`, `placer/`), and wiring (`wiring/`).
+- `transform/`: substitution, planarization (`planar/`), alignment (`lpGadgetPlacer.ts`, `placer/`), compaction (`compactor.ts`), and wiring (`wiring/`).
 - `transform/lp/`: an exact difference-constraint solver. It replaces JOptimizer, because every alignment constraint has the form `x - y <= c`, so the least solution is optimal and integral.
 - `verify/`: a placement validator. It checks for overlaps, dangling ports and gadgets that no connection passes through. It also checks that the circuit traced through the gadgets, including each node's gadget name, matches the formula's circuit and/or the layout. It also computes placement statistics (size, gadget counts, fill) for the benchmark.
 - `reduction/`: JSON reduction specs (the Java XML equivalent), data loading, and the pipeline.
 - `play/`: pure, game-agnostic interactive puzzle engines (constraint-solving Minesweeper and Akari).
 - `ui/`: the page, interactive canvas player, and the Web Worker that runs the pipeline.
 
-## Layout search
+## Layout search and compaction
 
-The planarizer search differs from the Java code. The Java planarizer re-places each node at the location with the least estimated routing cost, and keeps the last layout. Here, each re-placement tries the 4 cheapest candidates (location and variant). It measures each one by the true area of its aligned placement, i.e. width × height from the alignment LP, and takes the smallest. The search keeps the best layout seen. `candidates: 0` reproduces the Java search.
+These stages differ from the Java code:
+
+- **Planarizer search.** The Java planarizer re-places each node at the location with the least estimated routing cost, and keeps the last layout. Here, each re-placement tries the 4 cheapest candidates (location and variant). It measures each one by the true area of its aligned placement, i.e. width × height from the alignment LP, and takes the smallest. The search keeps the best layout seen. `candidates: 0` reproduces the Java search.
+- **Compaction.** Alignment puts gadgets in shared row and column slices, which wastes space. `GadgetCompactor` splits the aligned placement into rigid gadgets (nodes, turns, crossovers) and the straight wire runs between them. It then compacts x and y in turn. Each pass keeps the order of every pair of boxes that overlap on the other axis, and keeps the wire run constraints (port lines, minimum lengths, wire thickness). It computes the least positions by longest paths and rebuilds the wires at their new lengths.
+
+Together these about halve the area over the benchmark corpus, and planarization is about 12× faster than the first port.
 
 ## Formulas
 

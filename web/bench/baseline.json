@@ -1,6 +1,6 @@
 {
- "createdAt": "2026-12-08T11:11:21.751Z",
- "commit": "5abc3fd",
+ "createdAt": "2026-11-30T15:23:03.845Z",
+ "commit": "472957d",
  "settings": {
   "seeds": [
    1,
@@ -15,182 +15,182 @@
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 999,
-    "median": 999,
-    "max": 999
+    "min": 768,
+    "median": 768,
+    "max": 768
    },
-   "best": "37x27",
-   "medianFill": 0.424,
-   "medianPlanarizeMs": 1641
+   "best": "32x24",
+   "medianFill": 0.505,
+   "medianPlanarizeMs": 1772
   },
   {
    "key": "akari-example | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 4845,
-    "median": 5640,
-    "max": 8588
+    "min": 4186,
+    "median": 4664,
+    "max": 7452
    },
-   "best": "51x95",
-   "medianFill": 0.297,
-   "medianPlanarizeMs": 610
+   "best": "46x91",
+   "medianFill": 0.316,
+   "medianPlanarizeMs": 699
   },
   {
    "key": "minesweeper-example | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 1152,
-    "median": 1230,
-    "max": 1302
+    "min": 682,
+    "median": 858,
+    "max": 999
    },
-   "best": "36x32",
-   "medianFill": 0.404,
-   "medianPlanarizeMs": 998
+   "best": "22x31",
+   "medianFill": 0.49,
+   "medianPlanarizeMs": 1067
   },
   {
    "key": "minesweeper-example | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 6572,
-    "median": 7590,
-    "max": 7668
+    "min": 5047,
+    "median": 5454,
+    "max": 6592
    },
-   "best": "106x62",
-   "medianFill": 0.257,
-   "medianPlanarizeMs": 786
+   "best": "103x49",
+   "medianFill": 0.305,
+   "medianPlanarizeMs": 754
   },
   {
    "key": "reuse-5 | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 2916,
-    "median": 3009,
-    "max": 3366
+    "min": 2208,
+    "median": 2303,
+    "max": 2655
    },
-   "best": "54x54",
-   "medianFill": 0.429,
-   "medianPlanarizeMs": 1662
+   "best": "48x46",
+   "medianFill": 0.524,
+   "medianPlanarizeMs": 1872
   },
   {
    "key": "reuse-5 | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 22338,
-    "median": 22351,
-    "max": 26268
+    "min": 18915,
+    "median": 19000,
+    "max": 21175
    },
-   "best": "102x219",
-   "medianFill": 0.267,
-   "medianPlanarizeMs": 1848
+   "best": "97x195",
+   "medianFill": 0.294,
+   "medianPlanarizeMs": 2091
   },
   {
    "key": "xor-3 | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 4455,
-    "median": 5025,
-    "max": 5772
+    "min": 3124,
+    "median": 3417,
+    "max": 3520
    },
-   "best": "81x55",
-   "medianFill": 0.408,
-   "medianPlanarizeMs": 9233
+   "best": "71x44",
+   "medianFill": 0.529,
+   "medianPlanarizeMs": 9959
   },
   {
    "key": "xor-3 | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 32112,
-    "median": 33174,
-    "max": 33488
+    "min": 24064,
+    "median": 26425,
+    "max": 27000
    },
-   "best": "223x144",
-   "medianFill": 0.237,
-   "medianPlanarizeMs": 7947
+   "best": "188x128",
+   "medianFill": 0.272,
+   "medianPlanarizeMs": 8676
   },
   {
    "key": "constants | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 3484,
-    "median": 3584,
-    "max": 4672
+    "min": 2280,
+    "median": 2397,
+    "max": 3306
    },
-   "best": "67x52",
-   "medianFill": 0.379,
-   "medianPlanarizeMs": 5369
+   "best": "57x40",
+   "medianFill": 0.475,
+   "medianPlanarizeMs": 6011
   },
   {
    "key": "constants | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 18476,
-    "median": 18760,
-    "max": 21750
+    "min": 14896,
+    "median": 14960,
+    "max": 19312
    },
-   "best": "149x124",
-   "medianFill": 0.24,
-   "medianPlanarizeMs": 6217
+   "best": "112x133",
+   "medianFill": 0.26,
+   "medianPlanarizeMs": 6672
   },
   {
    "key": "cnf-3v-2c | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 6150,
-    "median": 6160,
-    "max": 7008
+    "min": 4260,
+    "median": 4489,
+    "max": 5292
    },
-   "best": "82x75",
-   "medianFill": 0.407,
-   "medianPlanarizeMs": 6635
+   "best": "71x60",
+   "medianFill": 0.491,
+   "medianPlanarizeMs": 7388
   },
   {
    "key": "cnf-3v-2c | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 20748,
-    "median": 22842,
-    "max": 26167
+    "min": 16240,
+    "median": 16416,
+    "max": 19367
    },
-   "best": "156x133",
-   "medianFill": 0.252,
-   "medianPlanarizeMs": 6597
+   "best": "140x116",
+   "medianFill": 0.288,
+   "medianPlanarizeMs": 7408
   },
   {
    "key": "tree-3v-6 | Akari | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 4899,
-    "median": 5200,
-    "max": 6603
+    "min": 3286,
+    "median": 3480,
+    "max": 4332
    },
-   "best": "69x71",
-   "medianFill": 0.405,
-   "medianPlanarizeMs": 7453
+   "best": "62x53",
+   "medianFill": 0.501,
+   "medianPlanarizeMs": 7832
   },
   {
    "key": "tree-3v-6 | Minesweeper | spec",
    "runs": 3,
    "valid": 3,
    "area": {
-    "min": 22440,
-    "median": 24070,
-    "max": 27020
+    "min": 19240,
+    "median": 21560,
+    "max": 23496
    },
-   "best": "110x204",
-   "medianFill": 0.245,
-   "medianPlanarizeMs": 8464
+   "best": "104x185",
+   "medianFill": 0.259,
+   "medianPlanarizeMs": 9257
   }
  ],
  "records": [
@@ -201,26 +201,27 @@
    "seed": 1,
    "ms": {
     "substitute": 2,
-    "planarize": 1641,
+    "planarize": 1772,
     "align": 2,
-    "validate": 2
+    "compact": 3,
+    "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 37,
-    "sizeY": 27,
-    "area": 999,
+    "sizeX": 32,
+    "sizeY": 24,
+    "area": 768,
     "gadgets": {
      "node": 9,
-     "wire": 13,
+     "wire": 12,
      "turn": 2,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 250,
-    "routingCells": 171,
-    "fill": 0.4214214214214214
+    "routingCells": 135,
+    "fill": 0.5013020833333334
    }
   },
   {
@@ -230,26 +231,27 @@
    "seed": 2,
    "ms": {
     "substitute": 2,
-    "planarize": 1696,
-    "align": 2,
+    "planarize": 1942,
+    "align": 3,
+    "compact": 3,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 27,
-    "sizeY": 37,
-    "area": 999,
+    "sizeX": 24,
+    "sizeY": 32,
+    "area": 768,
     "gadgets": {
      "node": 9,
-     "wire": 13,
+     "wire": 12,
      "turn": 2,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 250,
-    "routingCells": 174,
-    "fill": 0.4244244244244244
+    "routingCells": 138,
+    "fill": 0.5052083333333334
    }
   },
   {
@@ -259,26 +261,27 @@
    "seed": 3,
    "ms": {
     "substitute": 1,
-    "planarize": 1374,
-    "align": 4,
+    "planarize": 1404,
+    "align": 2,
+    "compact": 5,
     "validate": 0
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 27,
-    "sizeY": 37,
-    "area": 999,
+    "sizeX": 24,
+    "sizeY": 32,
+    "area": 768,
     "gadgets": {
      "node": 9,
-     "wire": 13,
+     "wire": 12,
      "turn": 2,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 250,
-    "routingCells": 174,
-    "fill": 0.4244244244244244
+    "routingCells": 138,
+    "fill": 0.5052083333333334
    }
   },
   {
@@ -287,27 +290,28 @@
    "symmetries": "spec",
    "seed": 1,
    "ms": {
-    "substitute": 0,
-    "planarize": 579,
-    "align": 1,
+    "substitute": 1,
+    "planarize": 633,
+    "align": 4,
+    "compact": 11,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 94,
-    "sizeY": 60,
-    "area": 5640,
+    "sizeX": 88,
+    "sizeY": 53,
+    "area": 4664,
     "gadgets": {
      "node": 9,
-     "wire": 49,
+     "wire": 50,
      "turn": 3,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 711,
-    "routingCells": 965,
-    "fill": 0.29716312056737587
+    "routingCells": 818,
+    "fill": 0.3278301886792453
    }
   },
   {
@@ -317,16 +321,17 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 610,
-    "align": 1,
+    "planarize": 699,
+    "align": 2,
+    "compact": 2,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 51,
-    "sizeY": 95,
-    "area": 4845,
+    "sizeX": 46,
+    "sizeY": 91,
+    "area": 4186,
     "gadgets": {
      "node": 9,
      "wire": 41,
@@ -335,8 +340,8 @@
      "other": 0
     },
     "nodeCells": 711,
-    "routingCells": 743,
-    "fill": 0.3001031991744066
+    "routingCells": 613,
+    "fill": 0.316292403248925
    }
   },
   {
@@ -346,132 +351,17 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 673,
-    "align": 4,
+    "planarize": 792,
+    "align": 2,
+    "compact": 7,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 113,
-    "sizeY": 76,
-    "area": 8588,
-    "gadgets": {
-     "node": 9,
-     "wire": 43,
-     "turn": 3,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 711,
-    "routingCells": 1041,
-    "fill": 0.2040055891942245
-   }
-  },
-  {
-   "case": "minesweeper-example",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 1,
-   "ms": {
-    "substitute": 0,
-    "planarize": 997,
-    "align": 1,
-    "validate": 0
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 30,
-    "sizeY": 41,
-    "area": 1230,
-    "gadgets": {
-     "node": 9,
-     "wire": 19,
-     "turn": 2,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 250,
-    "routingCells": 255,
-    "fill": 0.4105691056910569
-   }
-  },
-  {
-   "case": "minesweeper-example",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 2,
-   "ms": {
-    "substitute": 0,
-    "planarize": 1116,
-    "align": 1,
-    "validate": 0
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 42,
-    "sizeY": 31,
-    "area": 1302,
-    "gadgets": {
-     "node": 9,
-     "wire": 21,
-     "turn": 2,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 250,
-    "routingCells": 276,
-    "fill": 0.4039938556067588
-   }
-  },
-  {
-   "case": "minesweeper-example",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 3,
-   "ms": {
-    "substitute": 0,
-    "planarize": 998,
-    "align": 1,
-    "validate": 0
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 36,
-    "sizeY": 32,
-    "area": 1152,
-    "gadgets": {
-     "node": 9,
-     "wire": 15,
-     "turn": 2,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 250,
-    "routingCells": 207,
-    "fill": 0.3967013888888889
-   }
-  },
-  {
-   "case": "minesweeper-example",
-   "game": "Minesweeper",
-   "symmetries": "spec",
-   "seed": 1,
-   "ms": {
-    "substitute": 0,
-    "planarize": 663,
-    "align": 1,
-    "validate": 1
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 69,
-    "sizeY": 110,
-    "area": 7590,
+    "sizeX": 108,
+    "sizeY": 69,
+    "area": 7452,
     "gadgets": {
      "node": 9,
      "wire": 52,
@@ -480,8 +370,128 @@
      "other": 0
     },
     "nodeCells": 711,
-    "routingCells": 1044,
-    "fill": 0.23122529644268774
+    "routingCells": 810,
+    "fill": 0.2041062801932367
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 1033,
+    "align": 1,
+    "compact": 1,
+    "validate": 0
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 22,
+    "sizeY": 31,
+    "area": 682,
+    "gadgets": {
+     "node": 9,
+     "wire": 13,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 141,
+    "fill": 0.5733137829912024
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 1327,
+    "align": 1,
+    "compact": 1,
+    "validate": 0
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 37,
+    "sizeY": 27,
+    "area": 999,
+    "gadgets": {
+     "node": 9,
+     "wire": 19,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 240,
+    "fill": 0.4904904904904905
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 1067,
+    "align": 1,
+    "compact": 1,
+    "validate": 0
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 33,
+    "sizeY": 26,
+    "area": 858,
+    "gadgets": {
+     "node": 9,
+     "wire": 13,
+     "turn": 2,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 250,
+    "routingCells": 159,
+    "fill": 0.4766899766899767
+   }
+  },
+  {
+   "case": "minesweeper-example",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 754,
+    "align": 1,
+    "compact": 2,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 64,
+    "sizeY": 103,
+    "area": 6592,
+    "gadgets": {
+     "node": 9,
+     "wire": 56,
+     "turn": 3,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 711,
+    "routingCells": 872,
+    "fill": 0.24013956310679613
    }
   },
   {
@@ -491,26 +501,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 786,
+    "planarize": 735,
     "align": 2,
+    "compact": 2,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 106,
-    "sizeY": 62,
-    "area": 6572,
+    "sizeX": 101,
+    "sizeY": 54,
+    "area": 5454,
     "gadgets": {
      "node": 9,
-     "wire": 64,
+     "wire": 76,
      "turn": 7,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 711,
-    "routingCells": 1374,
-    "fill": 0.31725502130249544
+    "routingCells": 1014,
+    "fill": 0.3162816281628163
    }
   },
   {
@@ -520,26 +531,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 948,
-    "align": 3,
+    "planarize": 1025,
+    "align": 2,
+    "compact": 2,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 108,
-    "sizeY": 71,
-    "area": 7668,
+    "sizeX": 103,
+    "sizeY": 49,
+    "area": 5047,
     "gadgets": {
      "node": 9,
-     "wire": 56,
+     "wire": 66,
      "turn": 5,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 711,
-    "routingCells": 1256,
-    "fill": 0.2565206051121544
+    "routingCells": 826,
+    "fill": 0.3045373489201506
    }
   },
   {
@@ -549,26 +561,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 2420,
-    "align": 4,
+    "planarize": 2541,
+    "align": 5,
+    "compact": 3,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 54,
-    "sizeY": 54,
-    "area": 2916,
+    "sizeX": 48,
+    "sizeY": 46,
+    "area": 2208,
     "gadgets": {
      "node": 10,
-     "wire": 51,
+     "wire": 45,
      "turn": 14,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 552,
-    "routingCells": 699,
-    "fill": 0.42901234567901236
+    "routingCells": 606,
+    "fill": 0.5244565217391305
    }
   },
   {
@@ -578,26 +591,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 1662,
-    "align": 5,
+    "planarize": 1872,
+    "align": 3,
+    "compact": 3,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 66,
-    "sizeY": 51,
-    "area": 3366,
+    "sizeX": 59,
+    "sizeY": 45,
+    "area": 2655,
     "gadgets": {
      "node": 10,
-     "wire": 54,
+     "wire": 47,
      "turn": 16,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 552,
-    "routingCells": 843,
-    "fill": 0.4144385026737968
+    "routingCells": 681,
+    "fill": 0.46440677966101696
    }
   },
   {
@@ -607,16 +621,17 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 1383,
-    "align": 4,
-    "validate": 6
+    "planarize": 1557,
+    "align": 3,
+    "compact": 2,
+    "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 59,
-    "sizeY": 51,
-    "area": 3009,
+    "sizeX": 49,
+    "sizeY": 47,
+    "area": 2303,
     "gadgets": {
      "node": 10,
      "wire": 54,
@@ -625,8 +640,8 @@
      "other": 0
     },
     "nodeCells": 552,
-    "routingCells": 768,
-    "fill": 0.4386839481555334
+    "routingCells": 687,
+    "fill": 0.5379939209726444
    }
   },
   {
@@ -636,55 +651,57 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 1848,
+    "planarize": 2094,
     "align": 9,
+    "compact": 7,
+    "validate": 5
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 121,
+    "sizeY": 175,
+    "area": 21175,
+    "gadgets": {
+     "node": 10,
+     "wire": 251,
+     "turn": 23,
+     "crossover": 3,
+     "other": 0
+    },
+    "nodeCells": 1523,
+    "routingCells": 4551,
+    "fill": 0.28684769775678864
+   }
+  },
+  {
+   "case": "reuse-5",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 2091,
+    "align": 6,
+    "compact": 5,
     "validate": 4
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 132,
-    "sizeY": 199,
-    "area": 26268,
+    "sizeX": 97,
+    "sizeY": 195,
+    "area": 18915,
     "gadgets": {
      "node": 10,
-     "wire": 255,
-     "turn": 23,
-     "crossover": 3,
-     "other": 0
-    },
-    "nodeCells": 1523,
-    "routingCells": 5107,
-    "fill": 0.2523983554134308
-   }
-  },
-  {
-   "case": "reuse-5",
-   "game": "Minesweeper",
-   "symmetries": "spec",
-   "seed": 2,
-   "ms": {
-    "substitute": 0,
-    "planarize": 1892,
-    "align": 6,
-    "validate": 2
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 103,
-    "sizeY": 217,
-    "area": 22351,
-    "gadgets": {
-     "node": 10,
-     "wire": 209,
+     "wire": 202,
      "turn": 20,
      "crossover": 4,
      "other": 0
     },
     "nodeCells": 1523,
-    "routingCells": 4449,
-    "fill": 0.26719162453581496
+    "routingCells": 4100,
+    "fill": 0.2972772931535818
    }
   },
   {
@@ -694,26 +711,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 1545,
-    "align": 6,
-    "validate": 6
+    "planarize": 1709,
+    "align": 4,
+    "compact": 8,
+    "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 102,
-    "sizeY": 219,
-    "area": 22338,
+    "sizeX": 95,
+    "sizeY": 200,
+    "area": 19000,
     "gadgets": {
      "node": 10,
-     "wire": 211,
+     "wire": 222,
      "turn": 21,
      "crossover": 4,
      "other": 0
     },
     "nodeCells": 1523,
-    "routingCells": 4607,
-    "fill": 0.27442027039126154
+    "routingCells": 4056,
+    "fill": 0.2936315789473684
    }
   },
   {
@@ -723,26 +741,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 8125,
+    "planarize": 8570,
     "align": 5,
+    "compact": 21,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 78,
-    "sizeY": 74,
-    "area": 5772,
+    "sizeX": 64,
+    "sizeY": 55,
+    "area": 3520,
     "gadgets": {
      "node": 16,
-     "wire": 130,
+     "wire": 94,
      "turn": 28,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 676,
-    "routingCells": 1680,
-    "fill": 0.40817740817740816
+    "routingCells": 1260,
+    "fill": 0.55
    }
   },
   {
@@ -752,26 +771,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 12364,
-    "align": 5,
+    "planarize": 13558,
+    "align": 4,
+    "compact": 6,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 81,
-    "sizeY": 55,
-    "area": 4455,
+    "sizeX": 71,
+    "sizeY": 44,
+    "area": 3124,
     "gadgets": {
      "node": 16,
-     "wire": 97,
+     "wire": 76,
      "turn": 18,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 676,
-    "routingCells": 1260,
-    "fill": 0.4345679012345679
+    "routingCells": 978,
+    "fill": 0.529449423815621
    }
   },
   {
@@ -781,26 +801,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 9233,
-    "align": 4,
+    "planarize": 9959,
+    "align": 5,
+    "compact": 4,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 67,
-    "sizeY": 75,
-    "area": 5025,
+    "sizeX": 51,
+    "sizeY": 67,
+    "area": 3417,
     "gadgets": {
      "node": 16,
-     "wire": 100,
+     "wire": 84,
      "turn": 17,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 676,
-    "routingCells": 1314,
-    "fill": 0.39601990049751246
+    "routingCells": 1050,
+    "fill": 0.5051214515657009
    }
   },
   {
@@ -810,26 +831,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 6729,
-    "align": 8,
-    "validate": 3
+    "planarize": 7479,
+    "align": 10,
+    "compact": 11,
+    "validate": 6
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 223,
-    "sizeY": 144,
-    "area": 32112,
+    "sizeX": 188,
+    "sizeY": 128,
+    "area": 24064,
     "gadgets": {
      "node": 16,
-     "wire": 367,
+     "wire": 333,
      "turn": 31,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 1849,
-    "routingCells": 6441,
-    "fill": 0.2581589436970603
+    "routingCells": 5407,
+    "fill": 0.3015292553191489
    }
   },
   {
@@ -839,26 +861,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 7947,
-    "align": 6,
+    "planarize": 8676,
+    "align": 7,
+    "compact": 6,
     "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 208,
-    "sizeY": 161,
-    "area": 33488,
+    "sizeX": 180,
+    "sizeY": 150,
+    "area": 27000,
     "gadgets": {
      "node": 16,
-     "wire": 281,
+     "wire": 308,
      "turn": 19,
      "crossover": 3,
      "other": 0
     },
     "nodeCells": 1849,
-    "routingCells": 5171,
-    "fill": 0.2096273291925466
+    "routingCells": 4764,
+    "fill": 0.24492592592592594
    }
   },
   {
@@ -868,26 +891,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 10690,
+    "planarize": 12247,
     "align": 10,
+    "compact": 7,
     "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 171,
-    "sizeY": 194,
-    "area": 33174,
+    "sizeX": 151,
+    "sizeY": 175,
+    "area": 26425,
     "gadgets": {
      "node": 16,
-     "wire": 316,
+     "wire": 353,
      "turn": 24,
      "crossover": 3,
      "other": 0
     },
     "nodeCells": 1849,
-    "routingCells": 6004,
-    "fill": 0.2367215289081811
+    "routingCells": 5349,
+    "fill": 0.27239356669820247
    }
   },
   {
@@ -897,26 +921,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 5369,
+    "planarize": 5842,
     "align": 4,
+    "compact": 2,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 67,
-    "sizeY": 52,
-    "area": 3484,
+    "sizeX": 57,
+    "sizeY": 40,
+    "area": 2280,
     "gadgets": {
      "node": 16,
-     "wire": 70,
+     "wire": 58,
      "turn": 14,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 564,
-    "routingCells": 939,
-    "fill": 0.4314006888633754
+    "routingCells": 756,
+    "fill": 0.5789473684210527
    }
   },
   {
@@ -925,27 +950,28 @@
    "symmetries": "spec",
    "seed": 2,
    "ms": {
-    "substitute": 0,
-    "planarize": 6787,
+    "substitute": 1,
+    "planarize": 7440,
     "align": 3,
+    "compact": 1,
     "validate": 0
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 64,
-    "sizeY": 56,
-    "area": 3584,
+    "sizeX": 51,
+    "sizeY": 47,
+    "area": 2397,
     "gadgets": {
      "node": 16,
-     "wire": 43,
+     "wire": 35,
      "turn": 12,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 564,
-    "routingCells": 624,
-    "fill": 0.3314732142857143
+    "routingCells": 489,
+    "fill": 0.43929912390488113
    }
   },
   {
@@ -955,26 +981,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 5351,
+    "planarize": 6011,
     "align": 4,
+    "compact": 2,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 64,
-    "sizeY": 73,
-    "area": 4672,
+    "sizeX": 58,
+    "sizeY": 57,
+    "area": 3306,
     "gadgets": {
      "node": 16,
-     "wire": 83,
+     "wire": 75,
      "turn": 26,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 564,
-    "routingCells": 1209,
-    "fill": 0.3794948630136986
+    "routingCells": 1008,
+    "fill": 0.47549909255898365
    }
   },
   {
@@ -984,26 +1011,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 4347,
-    "align": 5,
-    "validate": 2
+    "planarize": 4835,
+    "align": 6,
+    "compact": 3,
+    "validate": 8
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 134,
-    "sizeY": 140,
-    "area": 18760,
+    "sizeX": 112,
+    "sizeY": 133,
+    "area": 14896,
     "gadgets": {
      "node": 16,
-     "wire": 136,
+     "wire": 153,
      "turn": 17,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 1502,
-    "routingCells": 3208,
-    "fill": 0.2510660980810235
+    "routingCells": 2633,
+    "fill": 0.27759129967776586
    }
   },
   {
@@ -1013,26 +1041,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 6217,
+    "planarize": 6672,
     "align": 6,
-    "validate": 2
+    "compact": 4,
+    "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 149,
-    "sizeY": 124,
-    "area": 18476,
+    "sizeX": 136,
+    "sizeY": 110,
+    "area": 14960,
     "gadgets": {
      "node": 16,
-     "wire": 170,
+     "wire": 179,
      "turn": 12,
      "crossover": 0,
      "other": 0
     },
     "nodeCells": 1502,
-    "routingCells": 2924,
-    "fill": 0.23955401602078372
+    "routingCells": 2381,
+    "fill": 0.2595588235294118
    }
   },
   {
@@ -1042,26 +1071,27 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 6657,
-    "align": 7,
-    "validate": 1
+    "planarize": 7387,
+    "align": 10,
+    "compact": 4,
+    "validate": 2
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 150,
-    "sizeY": 145,
-    "area": 21750,
+    "sizeX": 142,
+    "sizeY": 136,
+    "area": 19312,
     "gadgets": {
      "node": 16,
-     "wire": 173,
+     "wire": 178,
      "turn": 16,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 1502,
-    "routingCells": 3349,
-    "fill": 0.2230344827586207
+    "routingCells": 2926,
+    "fill": 0.22928748964374482
    }
   },
   {
@@ -1070,27 +1100,28 @@
    "symmetries": "spec",
    "seed": 1,
    "ms": {
-    "substitute": 0,
-    "planarize": 10457,
-    "align": 9,
-    "validate": 1
+    "substitute": 1,
+    "planarize": 11123,
+    "align": 12,
+    "compact": 6,
+    "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 77,
-    "sizeY": 80,
-    "area": 6160,
+    "sizeX": 67,
+    "sizeY": 67,
+    "area": 4489,
     "gadgets": {
      "node": 16,
-     "wire": 120,
+     "wire": 96,
      "turn": 23,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 433,
-    "routingCells": 2075,
-    "fill": 0.40714285714285714
+    "routingCells": 1691,
+    "fill": 0.47315660503452883
    }
   },
   {
@@ -1099,27 +1130,28 @@
    "symmetries": "spec",
    "seed": 2,
    "ms": {
-    "substitute": 0,
-    "planarize": 6635,
-    "align": 12,
+    "substitute": 1,
+    "planarize": 7388,
+    "align": 4,
+    "compact": 3,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 96,
-    "sizeY": 73,
-    "area": 7008,
+    "sizeX": 84,
+    "sizeY": 63,
+    "area": 5292,
     "gadgets": {
      "node": 16,
-     "wire": 179,
+     "wire": 158,
      "turn": 18,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 433,
-    "routingCells": 2525,
-    "fill": 0.4220890410958904
+    "routingCells": 2258,
+    "fill": 0.5085034013605442
    }
   },
   {
@@ -1128,27 +1160,28 @@
    "symmetries": "spec",
    "seed": 3,
    "ms": {
-    "substitute": 6,
-    "planarize": 6105,
+    "substitute": 0,
+    "planarize": 6516,
     "align": 3,
+    "compact": 4,
     "validate": 1
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 82,
-    "sizeY": 75,
-    "area": 6150,
+    "sizeX": 71,
+    "sizeY": 60,
+    "area": 4260,
     "gadgets": {
      "node": 16,
-     "wire": 121,
+     "wire": 94,
      "turn": 23,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 433,
-    "routingCells": 2051,
-    "fill": 0.40390243902439027
+    "routingCells": 1658,
+    "fill": 0.4908450704225352
    }
   },
   {
@@ -1158,26 +1191,27 @@
    "seed": 1,
    "ms": {
     "substitute": 0,
-    "planarize": 7626,
+    "planarize": 8271,
     "align": 5,
+    "compact": 4,
     "validate": 2
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 156,
-    "sizeY": 133,
-    "area": 20748,
+    "sizeX": 140,
+    "sizeY": 116,
+    "area": 16240,
     "gadgets": {
      "node": 16,
-     "wire": 214,
+     "wire": 210,
      "turn": 19,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 1114,
-    "routingCells": 4112,
-    "fill": 0.2518796992481203
+    "routingCells": 3400,
+    "fill": 0.27795566502463054
    }
   },
   {
@@ -1186,27 +1220,28 @@
    "symmetries": "spec",
    "seed": 2,
    "ms": {
-    "substitute": 0,
-    "planarize": 6532,
-    "align": 6,
+    "substitute": 1,
+    "planarize": 6978,
+    "align": 5,
+    "compact": 5,
     "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 137,
-    "sizeY": 191,
-    "area": 26167,
+    "sizeX": 107,
+    "sizeY": 181,
+    "area": 19367,
     "gadgets": {
      "node": 16,
-     "wire": 249,
+     "wire": 223,
      "turn": 22,
      "crossover": 3,
      "other": 0
     },
     "nodeCells": 1114,
-    "routingCells": 5017,
-    "fill": 0.23430274773569765
+    "routingCells": 4549,
+    "fill": 0.29240460577270616
    }
   },
   {
@@ -1216,142 +1251,147 @@
    "seed": 3,
    "ms": {
     "substitute": 0,
-    "planarize": 6597,
-    "align": 5,
-    "validate": 2
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 162,
-    "sizeY": 141,
-    "area": 22842,
-    "gadgets": {
-     "node": 16,
-     "wire": 241,
-     "turn": 21,
-     "crossover": 1,
-     "other": 0
-    },
-    "nodeCells": 1114,
-    "routingCells": 4687,
-    "fill": 0.253961999824884
-   }
-  },
-  {
-   "case": "tree-3v-6",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 1,
-   "ms": {
-    "substitute": 0,
-    "planarize": 7453,
+    "planarize": 7408,
     "align": 6,
-    "validate": 1
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 69,
-    "sizeY": 71,
-    "area": 4899,
-    "gadgets": {
-     "node": 16,
-     "wire": 110,
-     "turn": 26,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 601,
-    "routingCells": 1491,
-    "fill": 0.4270259236578894
-   }
-  },
-  {
-   "case": "tree-3v-6",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 2,
-   "ms": {
-    "substitute": 0,
-    "planarize": 5720,
-    "align": 3,
-    "validate": 1
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 80,
-    "sizeY": 65,
-    "area": 5200,
-    "gadgets": {
-     "node": 16,
-     "wire": 119,
-     "turn": 22,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 601,
-    "routingCells": 1506,
-    "fill": 0.4051923076923077
-   }
-  },
-  {
-   "case": "tree-3v-6",
-   "game": "Akari",
-   "symmetries": "spec",
-   "seed": 3,
-   "ms": {
-    "substitute": 0,
-    "planarize": 13722,
-    "align": 11,
-    "validate": 1
-   },
-   "valid": true,
-   "errors": [],
-   "stats": {
-    "sizeX": 93,
-    "sizeY": 71,
-    "area": 6603,
-    "gadgets": {
-     "node": 16,
-     "wire": 160,
-     "turn": 25,
-     "crossover": 0,
-     "other": 0
-    },
-    "nodeCells": 601,
-    "routingCells": 1866,
-    "fill": 0.37361805240042406
-   }
-  },
-  {
-   "case": "tree-3v-6",
-   "game": "Minesweeper",
-   "symmetries": "spec",
-   "seed": 1,
-   "ms": {
-    "substitute": 0,
-    "planarize": 8464,
-    "align": 6,
+    "compact": 6,
     "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 193,
-    "sizeY": 140,
-    "area": 27020,
+    "sizeX": 144,
+    "sizeY": 114,
+    "area": 16416,
     "gadgets": {
      "node": 16,
-     "wire": 252,
+     "wire": 244,
+     "turn": 21,
+     "crossover": 1,
+     "other": 0
+    },
+    "nodeCells": 1114,
+    "routingCells": 3622,
+    "fill": 0.2884990253411306
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 7832,
+    "align": 7,
+    "compact": 2,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 58,
+    "sizeY": 60,
+    "area": 3480,
+    "gadgets": {
+     "node": 16,
+     "wire": 86,
+     "turn": 26,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 1143,
+    "fill": 0.5011494252873563
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 2,
+   "ms": {
+    "substitute": 0,
+    "planarize": 6106,
+    "align": 5,
+    "compact": 3,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 62,
+    "sizeY": 53,
+    "area": 3286,
+    "gadgets": {
+     "node": 16,
+     "wire": 92,
+     "turn": 22,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 1173,
+    "fill": 0.5398660986001217
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Akari",
+   "symmetries": "spec",
+   "seed": 3,
+   "ms": {
+    "substitute": 0,
+    "planarize": 14373,
+    "align": 11,
+    "compact": 2,
+    "validate": 1
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 76,
+    "sizeY": 57,
+    "area": 4332,
+    "gadgets": {
+     "node": 16,
+     "wire": 128,
+     "turn": 25,
+     "crossover": 0,
+     "other": 0
+    },
+    "nodeCells": 601,
+    "routingCells": 1527,
+    "fill": 0.49122807017543857
+   }
+  },
+  {
+   "case": "tree-3v-6",
+   "game": "Minesweeper",
+   "symmetries": "spec",
+   "seed": 1,
+   "ms": {
+    "substitute": 0,
+    "planarize": 9257,
+    "align": 6,
+    "compact": 7,
+    "validate": 2
+   },
+   "valid": true,
+   "errors": [],
+   "stats": {
+    "sizeX": 178,
+    "sizeY": 132,
+    "area": 23496,
+    "gadgets": {
+     "node": 16,
+     "wire": 272,
      "turn": 23,
      "crossover": 1,
      "other": 0
     },
     "nodeCells": 1642,
-    "routingCells": 4988,
-    "fill": 0.24537379718726868
+    "routingCells": 4440,
+    "fill": 0.25885257065032347
    }
   },
   {
@@ -1361,26 +1401,27 @@
    "seed": 2,
    "ms": {
     "substitute": 0,
-    "planarize": 8727,
-    "align": 7,
+    "planarize": 9555,
+    "align": 6,
+    "compact": 4,
     "validate": 2
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 110,
-    "sizeY": 204,
-    "area": 22440,
+    "sizeX": 104,
+    "sizeY": 185,
+    "area": 19240,
     "gadgets": {
      "node": 16,
-     "wire": 174,
+     "wire": 187,
      "turn": 18,
      "crossover": 2,
      "other": 0
     },
     "nodeCells": 1642,
-    "routingCells": 3944,
-    "fill": 0.24893048128342246
+    "routingCells": 3593,
+    "fill": 0.2720893970893971
    }
   },
   {
@@ -1389,27 +1430,28 @@
    "symmetries": "spec",
    "seed": 3,
    "ms": {
-    "substitute": 1,
-    "planarize": 6079,
-    "align": 4,
-    "validate": 2
+    "substitute": 0,
+    "planarize": 6588,
+    "align": 5,
+    "compact": 5,
+    "validate": 3
    },
    "valid": true,
    "errors": [],
    "stats": {
-    "sizeX": 166,
-    "sizeY": 145,
-    "area": 24070,
+    "sizeX": 154,
+    "sizeY": 140,
+    "area": 21560,
     "gadgets": {
      "node": 16,
-     "wire": 212,
+     "wire": 246,
      "turn": 17,
      "crossover": 2,
      "other": 0
     },
     "nodeCells": 1642,
-    "routingCells": 4250,
-    "fill": 0.24478604071458246
+    "routingCells": 3828,
+    "fill": 0.2537105751391466
    }
   }
  ]
