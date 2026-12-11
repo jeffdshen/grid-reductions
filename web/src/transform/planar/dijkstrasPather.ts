@@ -25,7 +25,6 @@ export class DijkstrasPather {
   private readonly prev: Int32Array;
   private readonly seen: Uint8Array;
   private readonly startKey: number;
-  private readonly queue = new JavaPriorityQueue();
 
   constructor(
     private readonly grid: CellConfiguration,
@@ -61,7 +60,8 @@ export class DijkstrasPather {
   }
 
   private run(targetKey: number): void {
-    const queue = this.queue;
+    // local, so an early exit doesn't keep the unfinished queue alive with the pather
+    const queue = new JavaPriorityQueue();
     this.dist[this.startKey] = 0;
     queue.add(this.startKey, 0);
     while (!queue.isEmpty()) {
@@ -70,22 +70,22 @@ export class DijkstrasPather {
       if (this.seen[u]) continue;
       this.seen[u] = 1;
       if (u === targetKey) return;
-      this.relaxNeighbors(u, du);
+      this.relaxNeighbors(queue, u, du);
     }
   }
 
-  private relax(u: number, du: number, v: number, w: number): void {
+  private relax(queue: JavaPriorityQueue, u: number, du: number, v: number, w: number): void {
     if (this.seen[v]) return;
     const alt = du + w;
     if (alt < this.dist[v]) {
       this.dist[v] = alt;
       this.prev[v] = u;
-      this.queue.add(v, alt);
+      queue.add(v, alt);
     }
   }
 
   /** Relaxes the neighbors of the side u: moving through the cell on the other side of u. */
-  private relaxNeighbors(u: number, du: number): void {
+  private relaxNeighbors(queue: JavaPriorityQueue, u: number, du: number): void {
     const forward = Direction.values()[u & 3];
     const d = forward.opposite();
     const cell = u >> 2;
@@ -96,13 +96,13 @@ export class DijkstrasPather {
     const isInput = this.isInput;
     if (c.cellType === CellType.WIRE) {
       const next = crossover(c.getOutputDirection(0), isInput ? forward : d);
-      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(next, x, y));
+      this.relax(queue, u, du, this.keyXY(x, y, forward), this.cost.getCost(next, x, y));
     } else if (c.cellType === CellType.EMPTY) {
-      this.relax(u, du, this.keyXY(x, y, forward), this.cost.getCost(WireCell.getWire(isInput ? forward : d), x, y));
+      this.relax(queue, u, du, this.keyXY(x, y, forward), this.cost.getCost(WireCell.getWire(isInput ? forward : d), x, y));
       const cw = d.clockwise();
-      this.relax(u, du, this.keyXY(x, y, cw), this.cost.getCost(isInput ? turn(cw, d) : turn(d, cw), x, y));
+      this.relax(queue, u, du, this.keyXY(x, y, cw), this.cost.getCost(isInput ? turn(cw, d) : turn(d, cw), x, y));
       const acw = d.anticlockwise();
-      this.relax(u, du, this.keyXY(x, y, acw), this.cost.getCost(isInput ? turn(acw, d) : turn(d, acw), x, y));
+      this.relax(queue, u, du, this.keyXY(x, y, acw), this.cost.getCost(isInput ? turn(acw, d) : turn(d, acw), x, y));
     }
   }
 
